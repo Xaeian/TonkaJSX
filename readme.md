@@ -9,7 +9,7 @@ Workspace contains main scripts `serve.js` and `build.js`, plus usual **Node.js*
 Each website/app lives in its own project folder inside workspace.
 Structure is partly opinionated, but not too strict.
 
-```
+```text
 ROOT/                  (your workspace folder; name doesn't matter)
 ├─ tonka.js            (CLI entry: `tonka serve` / `build` / `deploy` / `pipe` / `test`)
 ├─ build.js            (packs project into production `index.html`)
@@ -63,7 +63,7 @@ tonka test [<project-name>] # run tests of project, or of all
 Build supports optional optimization flags:
 
 ```sh
-tonka build -i -f 800kB -s -c -l "Material Symbols"
+tonka build -i -f 800kB -s -c -l "Material Symbols Outlined"
 ```
 
 | Flag | Long | What it does |
@@ -76,6 +76,8 @@ tonka build -i -f 800kB -s -c -l "Material Symbols"
 | `-l` | `--subset-ligature "Name"` | Subset icon font to ligatures found in source |
 
 `-t` and `-l` imply `-f`.
+`-l` keeps the icons named in full in a script or a stylesheet, in quotes or as JSX text.
+A name built from parts, as `"arrow_" + dir`, has to appear in full somewhere too.
 `[size]` is `800kB` or `10MB`, and a file above it keeps its address instead of moving in.
 Build then prints how big `index.html` came out and what stayed outside.
 
@@ -100,6 +102,7 @@ If not, server uses `app.html` and injects styles from `styles/` and scripts fro
 With `--remove`/`-r` server first deletes a built `index.html`, so you're sure it serves the app you're editing.
 Script order matters: load `.js` first, then `.jsx`. Files in deeper folders load before files in parent folders.
 All other files are served as static assets, exactly as they are in project folder.
+A `_headers` file in project gives them headers as Cloudflare Pages and Netlify read it, so a page that needs some, as an isolated one, runs as on its host.
 
 ## 💡 Example
 

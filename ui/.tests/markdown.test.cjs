@@ -1,5 +1,5 @@
 // .tests/markdown.test.cjs
-//
+
 // `scripts/ui/Markdown.jsx` in its two passes, over the library's real `jsx.js`,
 // the kit's `ui.js`, `kind.js` and `syntax.js`, and its own `Icon`, `Checkbox` and `Code`,
 // compiled by Babel as `tonka build` compiles them.
@@ -300,6 +300,19 @@ function plain(v) {
   ok("a click flips the box on its own line of the text, a quote in a quote deep",
     handed === "> > - [x] deep\n- [ ] top" && live.text === handed);
   ok("and the page draws again from it", tags(live, "input")[0].hasAttribute("checked"));
+
+  //----------------------------------------------------------------------------------- Plain words
+
+  ok("plain: the words of every block on one line, marks, boxes and rules gone",
+    Markdown.plain("# Plan\n\n- [x] **done** first\n- [ ] then *this*\n\n---\n\n> quoted `code`")
+    === "Plan done first then this quoted code");
+  ok("plain: a link as its label, an address as itself, a picture as its alt",
+    Markdown.plain("see [docs](https://a.b), <https://c.d> and ![shot](x.png)")
+    === "see docs, https://c.d and shot");
+  ok("plain: a table cell after cell, a fence as its code",
+    Markdown.plain("| a | b |\n|---|---|\n| 1 | 2 |\n\n```js\nlet x = 1;\n```")
+    === "a b 1 2 let x = 1;");
+  ok("plain: no text, no words", Markdown.plain("") === "" && Markdown.plain(null) === "");
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

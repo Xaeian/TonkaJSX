@@ -29,7 +29,7 @@ const BuildFlags = () => (
         </tbody>
       </table>
       <div class="code-block" style="margin-top:10px">
-        <code>$ tonka build -i -f 800kB -s -c -l "Material Symbols"</code>
+        <code>$ tonka build -i -f 800kB -s -c -l "Material Symbols Outlined"</code>
       </div>
     </div>
   </Section>

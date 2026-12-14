@@ -1,6 +1,6 @@
 // scripts/Hero.jsx
 
-// the code of the row it stands under, as a reader writes it
+// The code of the row it stands under, as a reader writes it
 const HELLO = `const name = <Input icon="person" placeholder="Your name" value="World"
   onChange={(v) => { greeting.text = \`Hello, \${v || "World"}!\`; }} />;
 const greeting = <Badge color="ok" variant="tint" size="lg">Hello, World!</Badge>;

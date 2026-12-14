@@ -1,5 +1,5 @@
 // .tests/cdp.test.mjs
-//
+
 // The manual in headless Edge over CDP: `tonka serve` hands out a copy of the sources,
 // a scenario runs in the page, and its answer prints with every error the page reported.
 // The library comes from `.r2/scripts` in place of lib.tonkajsx.com,

@@ -1,5 +1,5 @@
 // scripts/Logo.jsx
-//
+
 // The mark of xaeian.svg redrawn on canvas: six shapes of a clipped group (viewBox 0 0 32 32),
 // each with its own translate+rotate, clipped by circle(16, 16, r 16). Canvas rather than inline
 // SVG because jsx.js builds HTML elements only, so an <svg> written in JSX comes out as unknown
@@ -137,16 +137,16 @@ const Logo = ({ size = 28 }) => {
   // no swelling, because refusing to move at all just reads as broken.
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const TURNS = calm ? 1 : 2;
-  const BURST = calm ? 0.9 : 0.62;   // seconds per burst
-  const PAUSE = 0.13;                // beat between bursts
-  const IDLE = 10;                   // seconds between unprompted turns
+  const BURST = calm ? 0.9 : 0.62;  // seconds per burst
+  const PAUSE = 0.13;               // beat between bursts
+  const IDLE = 10;                  // seconds between unprompted turns
   const SWELL = calm ? 0 : 0.12;
-  const TRAIL = calm ? 0 : 26;       // higher = shorter smear
+  const TRAIL = calm ? 0 : 26;      // higher = shorter smear
   const TAU = Math.PI * 2;
 
-  let phase = "rest";   // rest | burst | pause
-  let pt = 0;           // seconds spent in the current phase
-  let turns = TURNS;    // this burst only: the idle nudge is one turn, a hover burst is TURNS
+  let phase = "rest";  // rest | burst | pause
+  let pt = 0;          // seconds spent in the current phase
+  let turns = TURNS;   // this burst only: the idle nudge is one turn, a hover burst is TURNS
   let last = 0;
   let raf = 0;
   let hover = false;
@@ -170,7 +170,7 @@ const Logo = ({ size = 28 }) => {
         pt = 0;
       }
     }
-    // back to the hover length: an idle nudge caught mid-turn would otherwise stay single
+    // Back to the hover length: an idle nudge caught mid-turn would otherwise stay single
     else if(phase === "pause" && (!hover || pt >= PAUSE)) {
       if(hover) { turns = TURNS; phase = "burst"; }
       else phase = "rest";

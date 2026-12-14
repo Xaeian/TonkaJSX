@@ -1,5 +1,5 @@
 // .tests/shot.js
-//
+
 // Opens one panel for a screenshot: `--panel=` names its rail button by the start of its title,
 // `--press=` the start of a button to press there (`Login` is the topbar's one),
 // and `--scroll=` how far down the content goes, in px.

@@ -45,12 +45,13 @@ A page needs `jsx.js` of the library.
 | On container | On a child |
 |:-----------------|:-----------|
 | `gap="no xs sm md lg"` | `flex="1..12"` weight, `basis="xs sm md lg xl"` fixed width |
-| `justify="start center end between"` | `grow` `stretch` `scroll` `pointer` |
+| `justify="start center end between"` | `grow` `stretch` `scroll` `scroll="auto"` `pointer` |
 | `align="start center end stretch baseline"` | `pad="no xs sm md lg"` `text="center right"` |
 | `split` `nowrap` | `tone="tag meta note log"` `mono` `wrap` `quoted` `link` |
 | | `sunken` ground, `glow` on hover, `edge` line and `wash` ground in its `color=` |
 | | `hide-narrow` `only-narrow` |
 
+`scroll` keeps room for its bar, so nothing shifts when one comes; `scroll="auto"` takes room only while the bar shows, for a dock that seldom scrolls.
 A text tag (`span strong code b i small p`) with `flex` or `basis` cuts its text with an ellipsis.
 An `<Icon name>` takes `color=` and `size="sm"`, and sits mid-word in a row with `align="baseline"`; `.name` changes its glyph.
 An icon says what happens: `delete` deletes, `close` cancels or dismisses, `arrow_upward` and `arrow_downward` move, and a visibility toggle shows the state it is in, `visibility` or `visibility_off`.
@@ -108,7 +109,8 @@ An Img's `height` and `width` take `sm md lg` (40, 80, 160px), a Code's or a Mar
 - `state="selected|armed|moved|danger|done"` tints a panel, `done` fades it; `selected` is short for `state="selected"`.
 - A card's `title` is its heading, an inline row's its tooltip; a click among `actions` never reaches the Panel's `onClick`.
 - A `<TabPanel>` of a `grow` panel fills the body, so a surface inside a pane ends where the panel ends.
-- Mutators: `.title .icon .color .state .selected .value` (the open tab).
+- `clamp` folds a card's body taller than 12 lines, or the number it gives, and an arrow under it unfolds it; `onClamp(clamped)` hears the arrow.
+- Mutators: `.title .icon .color .state .selected .value` (the open tab), `.clamped`.
 - `<Columns breaks={[600, 900]} gap="sm">` deals cards into one column, and one more at each width its box reaches; `.items` deals new ones.
 - `<Empty icon title description size>` holds the place of an empty list, an action as its child; `grow` fills; `.icon .title .description`.
 
@@ -125,7 +127,7 @@ An Img's `height` and `width` take `sm md lg` (40, 80, 160px), a Code's or a Mar
 - `FileDrop accept multiple maxSize maxCount icon title description size`: nothing reaches `onFiles` unless every file passes, the first failure goes to `onError`; `.selected` shows a file until a click clears it (`onClear`), `.loading` spins.
 - A `FileRow` wears the glyph and colour of its name, its weight in SI, then `meta`; every row stands as tall as one with a `FileThumb`.
 - A `Table` keeps its head in view, sets a column of numbers right and colours a value by its kind; a long cell is cut and its tooltip holds the whole.
-- `Kind` reads a file name, a copy's `.bak` `.old` `.orig` looked past: `ext`, `icon`, `color`, `isImage`, `isText`, `isPdf`, `isGzip`, `imageType`, `gunzipName`, `opens(name, size)` (`image pdf text gzip dump`, `null` past 8MB), `main(name)` (what a list puts first: `copy open download`), `sizeText(bytes)` (`860B`, `1.4kB`, `2.3MB`), and the tables `IMAGE_EXT`, `TEXT_EXT`, `LANG`.
+- `Kind` reads a file name, a copy's `.bak` `.old` `.orig` looked past: `ext`, `icon`, `color`, `isImage`, `isText`, `isPdf`, `isGzip`, `imageType`, `gunzipName`, `opens(name, size)` (`image pdf text gzip dump`, `null` for the last three past 8MB), `main(name)` (what a list puts first: `copy open download`), `sizeText(bytes)` (`860B`, `1.4kB`, `2.3MB`), and the tables `IMAGE_EXT`, `TEXT_EXT`, `LANG`.
 - `Dump.text(name, bytes)` writes bytes out to read, an Intel HEX as its memory, for a `Code` in `dump`; `Dump.read(name, bytes)` gives `{text, lang}` for `Code.open`, words when the bytes are text whatever the name, else that dump; `Dump.gunzip(bytes)` opens a gzip.
 
 **Buttons**
@@ -207,8 +209,9 @@ Syntax.paint(text, "query.sql");   // the colours, no element
 ```
 
 - A Code paints `json ini yaml sql md log csv dump c cpp js py sh rust html css`, the language read off a file name where one is given; anything else comes back escaped; `.value .lang .readOnly .focus() .input`.
+- `Code.open` holds 200k characters: a longer text shows its head, how much said in its title, and never saves.
 - `Syntax.lang(name)`, `Syntax.paint(text, lang)` and `Syntax.paintLines(text, lang)` give the colours without the box.
-- `Markdown text height image breaks onCheck` with `.text`: headings, lists, quotes, tables, pictures and painted fences; a `[ ]` box ticks once `onCheck` takes the text.
+- `Markdown text height image breaks onCheck` with `.text`: headings, lists, quotes, tables, pictures and painted fences; a `[ ]` box ticks once `onCheck` takes the text. `Markdown.plain(text)` gives the words of a page on one line, its marks gone, for a row.
 
 **Pickers and QR**
 
@@ -221,11 +224,11 @@ Syntax.paint(text, "query.sql");   // the colours, no element
 
 **Helpers**
 
-- `UI.copy(btn, text, {clearAfter})` copies and flashes a check on a copy button, spinning over a promise of text; `clearAfter` seconds later the copy goes, at once with `UI.uncopyNow()`.
+- `UI.copy(btn, text, {clearAfter})` copies and flashes a check on its button before the button's own glyph comes back, spinning over a promise of text; `clearAfter` seconds later the copy goes, at once with `UI.uncopyNow()`.
 - `UI.copyPicture(btn, blob)` copies a picture in any format as PNG.
 - `UI.linkify(text)` gives text as children with every http(s) address a link, `UI.markup(text)` with Markdown's inline marks live as well.
 - `UI.script(src, sri)` loads a script once, on demand.
-- For a component of one's own: `UI.prop`, `UI.text`, `UI.title`, `UI.active` and `UI.loading` make mutators, `UI.overlay` opens and closes, `UI.place` sets by an anchor, `UI.focusable` lists what takes focus, `UI.duration(el)` reads a transition in ms.
+- For a component of one's own: `UI.prop`, `UI.text`, `UI.title`, `UI.active` and `UI.loading` make mutators, `UI.overlay` opens and closes, `UI.place` sets by an anchor, `UI.focusable` lists what takes focus, `UI.duration(el)` reads a transition in ms, `UI.keepChildren(parent, children)` lays children in order and leaves a node that stays in place, so an open form keeps its focus.
 
 ## 🗂️ Files
 

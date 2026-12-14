@@ -1,9 +1,9 @@
 // scripts/Cards.jsx
 
-// every state a Panel can stand in
+// Every state a Panel can stand in
 const STATES = ["selected", "armed", "moved", "danger", "done"];
 
-// cards of uneven heights, so the columns show they keep their own
+// Cards of uneven heights, so the columns show they keep their own
 const COLUMN_CARDS = [
   ["blue", "Monday", ["standup", "review"]],
   ["green", "Tuesday", ["release"]],

@@ -1,6 +1,6 @@
 // scripts/ui/Topbar.jsx
 
-// the kit's narrow screen, where `hide-narrow` and `only-narrow` switch as well
+// The kit's narrow screen, where `hide-narrow` and `only-narrow` switch as well
 const _TOPBAR_NARROW = "(max-width: 720px)";
 
 /**
@@ -19,7 +19,7 @@ const Topbar = ({ size, class: className, children, ...rest }) => {
   const folds = [...el.children].filter((child) => child.hasAttribute("fold"));
   if(!folds.length) return el;
 
-  // a mark where each one stood, which is where a wide screen puts it back
+  // A mark where each one stood, which is where a wide screen puts it back
   const marks = folds.map((child) => {
     const mark = document.createComment("fold");
     child.before(mark);

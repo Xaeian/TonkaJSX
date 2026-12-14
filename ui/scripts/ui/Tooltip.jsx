@@ -9,9 +9,9 @@
  * Nothing to call: the attribute is the whole of it.
  */
 const Tooltip = (() => {
-  const DELAY_ms = 400; // pointer at rest on a trigger before its tooltip shows
-  const GAP_px = 2;     // from the trigger
-  const MARGIN_px = 4;  // from the window's edge
+  const DELAY_ms = 400;  // pointer at rest on a trigger before its tooltip shows
+  const GAP_px = 2;      // from the trigger
+  const MARGIN_px = 4;   // from the window's edge
   let _el = null;
   let _timer = null;
   let _current = null;
@@ -35,7 +35,7 @@ const Tooltip = (() => {
       watch();
     }
     clearTimeout(_timer);
-    // moving between triggers shows the next one at once
+    // Moving between triggers shows the next one at once
     if(_el.classList.contains("show")) run();
     else _timer = setTimeout(run, DELAY_ms);
   }
@@ -48,14 +48,14 @@ const Tooltip = (() => {
     });
   }
 
-  // the tooltip gone, whatever was pointing at it
+  // The tooltip gone, whatever was pointing at it
   function hide() {
     clearTimeout(_timer);
     cancelAnimationFrame(_raf);
     _el?.classList.remove("show");
     _current = null;
   }
-  // a tap fires over with no out to follow, so the tooltip would stay until the next tap
+  // A tap fires over with no out to follow, so the tooltip would stay until the next tap
   const hovers = (e) => e.pointerType !== "touch";
   function over(e) {
     if(!hovers(e)) return;

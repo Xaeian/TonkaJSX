@@ -14,7 +14,7 @@ const Qrs = () => {
   const saveBtn = <IconBtn icon="download" title="Save as .svg file"
     onClick={() => fileSave("qr.svg", code.svg, "image/svg+xml")} />;
 
-  // every way a scan ends: a code read, a failure, or the button pressed again
+  // Every way a scan ends: a code read, a failure, or the button pressed again
   function stopScan() {
     scanner.stop();
     scanner.hidden = true;

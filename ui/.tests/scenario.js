@@ -1,5 +1,5 @@
 // .tests/scenario.js
-//
+
 // The manual walked in the page: every rail button found by its tooltip,
 // then each panel's components through their props, mutators and events.
 // A step reports PASS or FAIL, a throw ends the walk as THROW, and the last line counts them.
@@ -26,10 +26,10 @@
     await frame();
     return cur();
   }
-  // a button by its words, looked for inside: its icon's ligature is text as well
+  // A button by its words, looked for inside: its icon's ligature is text as well
   const button = (words, root = cur()) =>
     qa(".btn", root).find((b) => b.textContent.includes(words));
-  // a key as a keyboard sends it, one a handler may take for itself with `preventDefault`
+  // A key as a keyboard sends it, one a handler may take for itself with `preventDefault`
   const key = (el, k) =>
     el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
   function typed(group, text) {
@@ -45,7 +45,7 @@
     window.__viewportDone = resolve;
     __viewport(JSON.stringify({ width }));
   });
-  // files as a picker hands them to a drop, `[name, type, bytes]` each
+  // Files as a picker hands them to a drop, `[name, type, bytes]` each
   function feed(drop, files) {
     const input = q("input[type=file]", drop);
     const dt = new DataTransfer();
@@ -82,7 +82,7 @@
       && vis(q(".shell-main > .content"))
       && vis(q(".shell-main > .footer")));
     ok("one view shows", qa(".content > *").filter(vis).length === 1);
-    // a box from outside the app, an extension's beside a field, reaching below the window
+    // A box from outside the app, an extension's beside a field, reaching below the window
     const stray = document.createElement("div");
     stray.style.cssText = `position:absolute;left:0;top:${innerHeight - 50}px;height:900px`;
     document.body.appendChild(stray);
@@ -112,7 +112,7 @@
       q(".footer-left").textContent === "section: hero"
       && q(".footer-right").textContent === "0 clicks3 items");
     const copyright = q(".footer-center > inline");
-    // a flex item of its slot, so its own display is blockified: the gap is what tells
+    // A flex item of its slot, so its own display is blockified: the gap is what tells
     ok("footer inline",
       css(copyright, "columnGap") === "4px"
       && css(copyright, "alignItems") === "center"
@@ -123,7 +123,7 @@
     ok("the brand is the kit's own",
       !!q(".topbar-logo img[src='tonka.svg']")
       && q(".topbar-logo").textContent.includes("TonkaUI"));
-    // a brand link drives a mark offering `_spin` and `_rest` from its own hover
+    // A brand link drives a mark offering `_spin` and `_rest` from its own hover
     let spun = 0, rested = 0;
     const mark = document.createElement("canvas");
     mark._spin = () => { spun++; };
@@ -220,6 +220,18 @@
       stretched.offsetHeight === stretched.previousElementSibling.offsetHeight);
     ok("basis fixes a width", q("list > row > [basis='md']", view).offsetWidth === 128);
     ok("flex text is cut", css(q("list > row > [flex='3']", view), "textOverflow") === "ellipsis");
+    // Children laid in place: a field that stays keeps its focus, one left out goes
+    const box = document.createElement("div");
+    const [dropped, kept, added] = ["a", "b", "c"]
+      .map((value) => Object.assign(document.createElement("input"), { value }));
+    box.append(dropped, kept);
+    document.body.append(box);
+    kept.focus();
+    UI.keepChildren(box, [added, kept]);
+    ok("UI.keepChildren lays children in order, a node that stays keeps its focus",
+      [...box.children].map((el) => el.value).join() === "c,b" && document.activeElement === kept
+      && !dropped.isConnected);
+    box.remove();
 
     //------------------------------------------------------------------------------------- Buttons
 
@@ -302,7 +314,7 @@
       qa("inline[nowrap] > i", view).map((i) => i.textContent).join() === "times,every");
     ok("formNote", qa("row > stack[flex='10'] > [tone='note']", view).length === 2);
 
-    // the tooltip follows a mouse, never a finger
+    // The tooltip follows a mouse, never a finger
     const tipped = nav("Layout");
     pointer(tipped, "pointerover", { pointerType: "touch" });
     await frame(500);
@@ -322,6 +334,20 @@
     ok("bulk set and one sync",
       qa(".checkbox-input", view).slice(0, 4).every((c) => !c.checked)
       && q("row .badge", view).textContent === "nothing");
+    // A box down a scrolled view, its input with it: a click there moves no frame
+    const filler = document.createElement("div");
+    filler.style.height = `${innerHeight * 2}px`;
+    const far = JSX.createElement(Checkbox, { label: "Far" });
+    view.append(filler, far);
+    const content = q(".content");
+    content.scrollTop = content.scrollHeight;
+    await frame();
+    far.click();
+    await frame(100);
+    const shifted = q(".shell").scrollTop + q(".shell-main").scrollTop;
+    ok("a box down a scrolled view moves no frame", far.checked && shifted === 0, `${shifted}px`);
+    filler.remove();
+    far.remove();
 
     //-------------------------------------------------------------------------------------- Alerts
 
@@ -342,10 +368,10 @@
     ok("alert ask", (await asked) === true);
     Alert.config({ max: 2 });
     for(let i = 0; i < 4; i++) Alert.inf("burst " + i, 0);
-    // a toast closed in the frame it opened in leaves the page one transition later
+    // A toast closed in the frame it opened in leaves the page one transition later
     await frame(300);
     ok("alert max", alerts().join() === "burst 2,burst 3", alerts().join());
-    // a question taken away without an answer says no
+    // A question taken away without an answer says no
     Alert.config({ max: 1 });
     const pushed = Alert.ask("inf", "pushed?");
     Alert.inf("newer", 0);
@@ -354,7 +380,7 @@
     const cleared = Alert.ask("inf", "cleared?");
     Alert.clear();
     ok("a question cleared away says no", (await cleared) === false);
-    // a question that goes leaves the focus where the person went meanwhile
+    // A question that goes leaves the focus where the person went meanwhile
     const typing = JSX.createElement(Input, {});
     cur().append(typing);
     const away = Alert.ask("inf", "while typing?");
@@ -417,7 +443,7 @@
     typed(q(".panel-toolbar .input-group", people), "zzz");
     ok("toolbar filter", q(".panel-body > list", people).hidden && vis(q(".empty", people)));
     typed(q(".panel-toolbar .input-group", people), "");
-    // a tabbed panel in a pane of another keeps its own panes through the outer's turns
+    // A tabbed panel in a pane of another keeps its own panes through the outer's turns
     const tabs = (...keys) => keys.map((k) => ({ key: k, label: k }));
     const pane = (k, child) => JSX.createElement(TabPanel, { value: k }, child);
     const inner = JSX.createElement(Panel, { tabs: tabs("i1", "i2") },
@@ -432,6 +458,27 @@
     outer.value = "o2";
     outer.value = "o1";
     ok("nested tabs keep their own", before === "i1" && innerShows() === "i1", innerShows());
+    // A body of 16 lines stands at 12, an arrow under it; one that fits wears none
+    const bringUp = qa(".panel", view).find((p) => p.title === "Bring-up");
+    const fits = qa(".panel", view).find((p) => p.title === "clamp={4}");
+    const body = q(":scope > .panel-body", bringUp);
+    const arrow = q(":scope > .panel-clamp-btn", bringUp);
+    await frame(30); // measured once laid out
+    const twelve = 12 * parseFloat(css(body, "lineHeight"))
+      + parseFloat(css(body, "paddingTop")) + parseFloat(css(body, "paddingBottom"));
+    ok("clamp folds a tall body to its lines",
+      bringUp.hasAttribute("clamped") && vis(arrow) && Math.abs(body.clientHeight - twelve) <= 1,
+      `${body.clientHeight} of ${twelve}`);
+    ok("clamp leaves a body that fits",
+      !fits.hasAttribute("clamped") && !vis(q(".panel-clamp-btn", fits)));
+    arrow.click();
+    await frame(30);
+    ok("the arrow unfolds it, and onClamp hears so",
+      !bringUp.hasAttribute("clamped") && bringUp.clamped === false && vis(arrow)
+      && body.clientHeight > twelve && view.textContent.includes("onClamp(false)"));
+    bringUp.clamped = true;
+    ok(".clamped folds from code, unheard",
+      bringUp.hasAttribute("clamped") && view.textContent.includes("onClamp(false)"));
 
     //--------------------------------------------------------------------------------------- Cards
 
@@ -550,7 +597,7 @@
     const editing = layer({ title: "Field" }, field);
     editing.open();
     await frame(100);
-    // a menu with nothing to take the focus leaves it in the field, outside the menu
+    // A menu with nothing to take the focus leaves it in the field, outside the menu
     const bare = JSX.createElement(Menu, {}, "nothing to focus");
     bare.open(field);
     await frame(100);
@@ -563,7 +610,7 @@
     await frame(100);
     ok("a field's onEscape keeps its modal open", heard && editing.opened);
     editing.close();
-    // a modal held open but taken out of the page without its close holds no key
+    // A modal held open but taken out of the page without its close holds no key
     const lost = layer({ title: "Lost", noClose: true }, "gone");
     lost.open();
     await frame(100);
@@ -631,9 +678,16 @@
 
     view = await open("Docks");
     ok("dock width", q(".dock-left", view).style.width === "160px");
-    const scrolling = qa(".dock[scroll]", view).pop();
+    const panelOf = (name) => qa(".panel", view).find((p) => p.title === name);
+    // The width a dock keeps for its bar: all it takes beside its content and its borders
+    const barRoom = (el) => Math.round(el.offsetWidth - el.clientWidth
+      - parseFloat(css(el, "borderLeftWidth")) - parseFloat(css(el, "borderRightWidth")));
+    const scrolling = q(".dock", panelOf("scroll"));
     ok("dock scrolls",
       css(scrolling, "overflowY") === "auto" && scrolling.scrollHeight > scrolling.clientHeight);
+    const free = q(".dock", panelOf(`scroll="auto"`));
+    ok(`scroll="auto" keeps no room for a bar that does not show, scroll keeps it`,
+      barRoom(free) === 0 && barRoom(scrolling) > 0, `${barRoom(free)}, ${barRoom(scrolling)}`);
     ok("middle stack scrolls", qa(".dock-row > stack[scroll][pad='md']", view).length === 2);
     const grow = qa(".panel", view).find((p) => p.title === "grow");
     ok("grow panel holds its dock", q(".dock-left", grow).offsetHeight > 100);
@@ -742,7 +796,7 @@
       return sampleBox.lang === id && !!q(".code-paint [class^='cd-']", sampleBox);
     });
     ok("every sample paints", painted.length === ids.length);
-    // a box that does not fold keeps its field over its paint, however long the line
+    // A box that does not fold keeps its field over its paint, however long the line
     const long = JSX.createElement(Code, { value: "x".repeat(520), height: "sm" });
     view.append(long);
     await frame(100);
@@ -764,6 +818,15 @@
     key(document, "Escape");
     await frame(400);
     ok("Code.open leaves", !dialog.isConnected);
+    const head = Code.open("today.log", "12:00:00 sensor-xawery ok\n".repeat(12000),
+      { onSave: () => {} });
+    await frame(300);
+    ok("Code.open holds the head of a long text, says how much and saves nothing",
+      q(".modal-title", head).textContent.includes("first 200.0kB of 312.0kB")
+      && q(".code", head).value.length === 200000
+      && !qa(".btn", head).some((b) => b.textContent.includes("Save")));
+    key(document, "Escape");
+    await frame(400);
 
     //----------------------------------------------------------------------------------- Documents
 

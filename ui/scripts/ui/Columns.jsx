@@ -17,7 +17,7 @@
  */
 const Columns = ({ breaks = [], gap = "md", children, ...rest }) => {
   const el = <row {...rest} split nowrap align="start" gap={gap}></row>;
-  // one box per card, in reading order: whatever takes a card's place takes it in the box
+  // One box per card, in reading order: whatever takes a card's place takes it in the box
   let slots = [];
   let count = 0;
 
@@ -34,7 +34,7 @@ const Columns = ({ breaks = [], gap = "md", children, ...rest }) => {
     }
   }
 
-  // children come nested as JSX hands them, and a false one is no card
+  // Children come nested as JSX hands them, and a false one is no card
   UI.prop(el, "items", () => slots.map(slot => slot.firstChild), (cards) => {
     slots = [cards].flat(Infinity).filter(Boolean).map(card => <div>{card}</div>);
     deal(countFor(el.clientWidth));

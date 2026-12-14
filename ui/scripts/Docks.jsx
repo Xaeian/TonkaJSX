@@ -72,8 +72,10 @@ const Docks = () => {
 
       <Panel title="Scroll or grow" icon="unfold_more">
         <p>
-          With <code>scroll</code> a dock scrolls inside a bounded parent;
-          without it, it grows with its content.
+          With <code>scroll</code> a dock scrolls inside a bounded parent,
+          keeping room for its bar; <code>scroll="auto"</code> gives that room back
+          while nothing scrolls.
+          Without it, a dock grows with its content.
           A <code>DockRow</code> takes the height of its parent,
           or its content's where the parent sets none.
         </p>
@@ -84,6 +86,14 @@ const Docks = () => {
                 <stack gap="xs">{items(12)}</stack>
               </Dock>
               <stack pad="md"><span tone="meta">twelve items: the dock scrolls</span></stack>
+            </DockRow>
+          </Panel>
+          <Panel title='scroll="auto"' flush height="220px">
+            <DockRow>
+              <Dock pos="left" width="140px" scroll="auto">
+                <stack gap="xs">{items(3)}</stack>
+              </Dock>
+              <stack pad="md"><span tone="meta">three items: no room kept for a bar</span></stack>
             </DockRow>
           </Panel>
           <Panel title="grow" flush>

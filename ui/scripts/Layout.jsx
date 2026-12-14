@@ -1,13 +1,13 @@
 // scripts/Layout.jsx
 
-// keys of a settings list: a value long enough to be cut, and a note
+// Keys of a settings list: a value long enough to be cut, and a note
 const LAYOUT_KEYS = [
   ["API_KEY", "sk-proj-abc123def456ghi789jkl012mno345pqr678stu901", "production, do not share"],
   ["DB_HOST", "postgres.prod.example.com", "primary database"],
   ["TIMEOUT", "30s", "per request"],
 ];
 
-// lines of a log: the icon of a level and its colour, a time, a message
+// Lines of a log: the icon of a level and its colour, a time, a message
 const LAYOUT_LOG = [
   ["info", "blue", "09:12:04", "server listening on :8080"],
   ["warning", "amber", "09:12:31", "slow query, 840ms"],

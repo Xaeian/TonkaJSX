@@ -27,10 +27,15 @@
     --ctrl-icon: var(--text-lg);
   }
 
-  :is(.btn, .select, .color-dot, .icon-tile, .file-drop):focus-visible,
-  .input-group:focus-within, .checkbox-input:focus-visible + .checkbox-box {
+  :is(.btn, .color-dot, .icon-tile, .file-drop):focus-visible,
+  .checkbox-input:focus-visible + .checkbox-box {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+  }
+  /* A field shows focus after a click too, so it marks its own border and draws no ring */
+  .select:focus-visible, .input-group:not(.input-group-ghost):focus-within {
+    outline: none;
+    border-color: var(--accent);
   }
 
   .btn:disabled, .select:disabled, .input-group:has(:disabled), .checkbox:has(:disabled) {

@@ -33,7 +33,7 @@ const SidebarBtn = ({ active, badge, ...rest }) => {
  * @param {string} [props.dark="Dark theme"]  tooltip while light is showing
  */
 const ThemeBtn = ({ light = "Light theme", dark = "Dark theme", onClick, ...rest }) => {
-  // a tooltip from the start, so the accessible name follows every later one
+  // A tooltip from the start, so the accessible name follows every later one
   const btn = <SidebarBtn {...rest} icon="light_mode" title={dark}
     onClick={(e) => { Theme.toggle(); onClick?.(e); }} />;
   function show() {

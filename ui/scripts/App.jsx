@@ -1,5 +1,5 @@
 // scripts/App.jsx
-//
+
 // The manual's shell: one rail button per panel, each panel one file of `scripts/`.
 // On a narrow screen the topbar folds its search and its theme switch under More.
 
@@ -20,7 +20,7 @@ function demoSession() {
     else set({ status: "error", user: null, error: "Wrong password (hint: demo)" });
   }
   const logout = () => set({ status: "anon", user: null, error: null });
-  // a new listener hears the state at once, as with `createSession`
+  // A new listener hears the state at once, as with `createSession`
   function onChange(fn) {
     subs.add(fn);
     fn(state);
@@ -89,7 +89,7 @@ const App = () => {
       }} />
   );
 
-  // the switch follows the theme, whoever changes it: itself, the rail button or the system
+  // The switch follows the theme, whoever changes it: itself, the rail button or the system
   const themeToggle = (
     <Toggle fold value={Theme.choice()} onChange={Theme.set}>
       <ToggleBtn value="light" icon="light_mode" label="Light" />

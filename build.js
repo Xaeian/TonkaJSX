@@ -1,5 +1,5 @@
 // build.js
-//
+
 // One project packed into one `index.html`: styles and scripts inlined, JSX compiled,
 // both minified, and on request remote assets, fonts and SVGs pulled in.
 
@@ -18,7 +18,7 @@ const kb = (n) => (n / 1024).toFixed(1);
 
 const size = (n) => n === Infinity ? "no limit" : `${kb(n)}kB`;
 
-// a file over its ceiling stays where it was, so the page reaches for it by address
+// A file over its ceiling stays where it was, so the page reaches for it by address
 const external = [];
 function tooBig(name, len, max, flag) {
   external.push(`${name} ${size(len)} > ${size(max)} (${flag})`);
@@ -298,12 +298,11 @@ async function fontBytes(ref, index) {
   }
 }
 
-async function processFonts(css, projectDir, subsetText, subsetLigature, srcDir, max) {
+async function processFonts(css, projectDir, scripts, subsetText, subsetLigature, max) {
   const faces = [];
   const cssBody = css.replace(/@font-face\s*\{[^}]+\}/g, block => {
     faces.push(block); return "";
   });
-  if(!faces.length) return css;
 
   // Detect used font-family names (check if defined name appears in rest of CSS)
   const defined = new Set();
@@ -315,6 +314,14 @@ async function processFonts(css, projectDir, subsetText, subsetLigature, srcDir,
   for(const fam of defined) {
     if(cssBody.includes(fam)) usedFamilies.add(fam);
   }
+  // A family that no face in use answers to would leave its flag doing nothing
+  for(const fam of subsetText) {
+    if(!usedFamilies.has(fam)) Log.warn(`No font family "${fam}" in use for -t`);
+  }
+  for(const fam of subsetLigature) {
+    if(!usedFamilies.has(fam)) Log.warn(`No font family "${fam}" in use for -l`);
+  }
+  if(!faces.length) return css;
 
   // Detect used weights (shorthand `font: 500 11px` + `font-weight: 600`)
   const usedWeights = new Set(["400"]);
@@ -345,49 +352,11 @@ async function processFonts(css, projectDir, subsetText, subsetLigature, srcDir,
     Log.info(`+ ${fam} ${w}${s === "italic" ? " italic" : ""}`);
   }
 
-  // Load `subset-font` if any subset requested
-  const needSubset = subsetText.length > 0 || subsetLigature.length > 0;
-  let subsetFn = null;
-  if(needSubset) {
-    try {
-      const mod = await import("subset-font");
-      subsetFn = mod.default || mod;
-    }
-    catch {
-      Log.warn("subset-font missing: fonts not subsetted");
-      Log.run("npm i -D subset-font");
-    }
-  }
-
-  // Collect subset sources
-  let ligatureText = null, charText = null;
-  if(subsetFn && needSubset) {
-    const srcFiles = fileList(srcDir, [".js", ".jsx"]);
-    const rawSrc = srcFiles
-      .map(f => readFile(path.join(srcDir, ...f.split(/[\\/]+/))) || "").join("\n");
-    if(subsetLigature.length) {
-      const icons = new Set();
-      const NAME = "[a-z][a-z0-9_]*";
-      // JSX: <span class="icon">name</span>
-      const tagged = new RegExp(`class=["'][^"']*\\bicon\\b[^"']*["'][^>]*>(${NAME})<`, "g");
-      for(const m of rawSrc.matchAll(tagged)) icons.add(m[1].trim());
-      // Data: { icon: "name" }
-      const keyed = new RegExp(`\\bicon:\\s*["'](${NAME})["']`, "g");
-      for(const m of rawSrc.matchAll(keyed)) icons.add(m[1]);
-      // Arrays: const *ICON[S] = ["name", ...], the variable name ending in ICON or ICONS
-      const quoted = new RegExp(`["'](${NAME})["']`, "g");
-      for(const m of rawSrc.matchAll(/\b\w*ICONS?\s*=\s*\[([\s\S]*?)\]/gi)) {
-        for(const s of m[1].matchAll(quoted)) icons.add(s[1]);
-      }
-      ligatureText = [...icons].join("\n");
-      const shown = [...icons].slice(0, 12).join(", ") + (icons.size > 12 ? "…" : "");
-      Log.info(`  ligatures: ${icons.size} (${shown})`);
-    }
-    if(subsetText.length) {
-      charText = [...new Set(rawSrc)].join("");
-      Log.info(`  text chars: ${charText.length} unique`);
-    }
-  }
+  const cutting = subsetText.length > 0 || subsetLigature.length > 0;
+  const tools = cutting ? await loadFontTools() : null;
+  // A name or a character may stand in a stylesheet alone, as `content: "●"`
+  const text = `${scripts}\n${cssBody}`;
+  if(tools && subsetText.length) Log.info(`  text chars: ${new Set(text).size} unique`);
 
   // Every kept face becomes a data uri, cut down first where that was asked for
   const index = fontIndex(projectDir);
@@ -403,28 +372,24 @@ async function processFonts(css, projectDir, subsetText, subsetLigature, srcDir,
     }
     let { buf, name } = source;
     let subsetted = false;
-    if(subsetFn) {
-      const text = subsetLigature.includes(fam) ? ligatureText
-        : subsetText.includes(fam) ? charText
-        : null;
-      if(text) {
-        const before = buf.length;
-        try {
-          buf = await subsetFn(buf, text, { targetFormat: "woff2" });
-          subsetted = true;
-          Log.info(`  subset: ${name} ${kb(before)}kB → ${kb(buf.length)}kB`);
-        }
-        catch(e) { Log.warn(`  subset failed: ${name} (${e?.message || e})`); }
+    const icons = subsetLigature.includes(fam);
+    if(tools && (icons || subsetText.includes(fam))) {
+      const before = buf.length;
+      try {
+        buf = await cutFace(tools, buf, text, icons);
+        subsetted = true;
+        Log.info(`  subset: ${name} ${kb(before)}kB → ${kb(buf.length)}kB`);
       }
+      catch(e) { Log.warn(`  subset failed: ${name} (${e?.message || e})`); }
     }
-    // a cut face is already as small as it gets, so only a whole one meets the ceiling
+    // A cut face is already as small as it gets, so only a whole one meets the ceiling
     if(!subsetted && buf.length > max) {
       tooBig(name, buf.length, max, "-f");
       inlined.push(block);
       continue;
     }
-    // subsetting answers in woff2 whatever went in, and both the type and the hint that
-    // follows the url have to name what the data now is
+    // Subsetting answers in woff2 whatever went in, and both the type and the hint that
+    // follows the url have to name what the data now is.
     const ext = subsetted ? "woff2" : name.split(".").pop().toLowerCase();
     const mime = { woff2: "font/woff2", woff: "font/woff", otf: "font/otf" }[ext] || "font/ttf";
     Log.info(`  inline: ${name} (${kb(buf.length)}kB)`);
@@ -433,6 +398,124 @@ async function processFonts(css, projectDir, subsetText, subsetLigature, srcDir,
     inlined.push(face);
   }
   return inlined.join("\n") + "\n" + cssBody;
+}
+
+//------------------------------------------------------------------------------- Font cut (-t, -l)
+
+// HarfBuzz to shape and to cut, fontverter to unpack and pack woff2, or null without them.
+// `harfbuzzjs` wraps shaping only, so cutting goes through the bare exports of its second module.
+async function loadFontTools() {
+  try {
+    const hb = await import("harfbuzzjs");
+    const { default: fontverter } = await import("fontverter");
+    const url = import.meta.resolve("harfbuzzjs/dist/harfbuzz-subset.wasm");
+    const { instance } = await WebAssembly.instantiate(fs.readFileSync(new URL(url)));
+    instance.exports._initialize();
+    return { hb, fontverter, subset: instance.exports };
+  }
+  catch {
+    Log.warn("harfbuzzjs or fontverter missing: fonts not subsetted");
+    Log.run("npm i -D harfbuzzjs fontverter");
+    return null;
+  }
+}
+
+// One face cut for -l to the icon names `text` spells, or for -t to every character
+// it holds, and packed as woff2.
+async function cutFace({ hb, fontverter, subset }, buf, text, icons) {
+  const ttf = Buffer.from(await fontverter.convert(buf, "sfnt"));
+  let cut;
+  if(icons) {
+    const { names, glyphs } = iconGlyphs(hb, ttf, text);
+    const shown = names.slice(0, 12).join(", ") + (names.length > 12 ? "…" : "");
+    Log.info(`  ligatures: ${names.length} (${shown})`);
+    if(!names.length) Log.warn("No icon names found for -l: every icon is cut away");
+    // The letters stay, as a name is typed with them
+    const letters = [...new Set(names.join(""))].map(ch => ch.codePointAt(0));
+    cut = cutFont(subset, ttf, { unicodes: letters, glyphs });
+  }
+  else {
+    const chars = [...new Set(text)].map(ch => ch.codePointAt(0));
+    cut = cutFont(subset, ttf, { unicodes: chars, closure: true });
+  }
+  return Buffer.from(await fontverter.convert(cut, "woff2", "sfnt"));
+}
+
+// Icon names in `text`, with the glyphs that draw them.
+// A name is any word in quotes or between tags that the font shapes into a single glyph:
+// the font decides, whatever way a script or a stylesheet passes the word on.
+// Each name is shaped at both ends and the default of every axis, since past some value
+// a font may swap in a glyph of its own, as Material Symbols does at `FILL` 1.
+function iconGlyphs(hb, ttf, text) {
+  const face = new hb.Face(new hb.Blob(ttf));
+  const font = new hb.Font(face);
+  const shape = (word) => {
+    const buffer = new hb.Buffer();
+    buffer.addText(word);
+    buffer.guessSegmentProperties();
+    hb.shape(font, buffer);
+    return buffer.getGlyphInfos().map(info => info.codepoint); // a glyph number once shaped
+  };
+  const words = new Set();
+  for(const m of text.matchAll(/["'`]([a-z0-9_]+)["'`]|>\s*([a-z0-9_]+)\s*</g)) {
+    words.add(m[1] ?? m[2]);
+  }
+  // A single character is one glyph without being a name
+  const names = [...words].filter(word => word.length > 1 && shape(word).length === 1);
+  let points = [[]];
+  for(const axis of Object.values(face.getAxisInfos())) {
+    points = points.flatMap(point => [axis.min, axis.default, axis.max]
+      .map(value => [...point, new hb.Variation(axis.tag, value)]));
+  }
+  const glyphs = new Set();
+  for(const point of points) {
+    font.setVariations(point);
+    for(const name of names) shape(name).forEach(glyph => glyphs.add(glyph));
+  }
+  return { names, glyphs };
+}
+
+const HB_MEMORY_MODE_WRITABLE = 2;
+const HB_SUBSET_SETS_LAYOUT_FEATURE_TAG = 6;
+const HB_SUBSET_FLAGS_NO_LAYOUT_CLOSURE = 0x200;
+
+// A font cut to `unicodes` and `glyphs` with every layout feature, as TrueType bytes.
+// `closure` also keeps what the substitutions reach from them, as a text font needs;
+// an icon font goes without, since from its letters they reach nearly every icon.
+function cutFont(subset, ttf, { unicodes = [], glyphs = [], closure = false }) {
+  const data = subset.malloc(ttf.length);
+  new Uint8Array(subset.memory.buffer).set(ttf, data);
+  const blob = subset.hb_blob_create(data, ttf.length, HB_MEMORY_MODE_WRITABLE, 0, 0);
+  const face = subset.hb_face_create(blob, 0);
+  subset.hb_blob_destroy(blob);
+  const input = subset.hb_subset_input_create_or_fail();
+  const features = subset.hb_subset_input_set(input, HB_SUBSET_SETS_LAYOUT_FEATURE_TAG);
+  subset.hb_set_clear(features);
+  subset.hb_set_invert(features); // empty, then inverted: every feature
+  if(!closure) {
+    const flags = subset.hb_subset_input_get_flags(input) | HB_SUBSET_FLAGS_NO_LAYOUT_CLOSURE;
+    subset.hb_subset_input_set_flags(input, flags);
+  }
+  const unicodeSet = subset.hb_subset_input_unicode_set(input);
+  for(const unicode of unicodes) subset.hb_set_add(unicodeSet, unicode);
+  const glyphSet = subset.hb_subset_input_glyph_set(input);
+  for(const glyph of glyphs) subset.hb_set_add(glyphSet, glyph);
+  const cut = subset.hb_subset_or_fail(face, input);
+  subset.hb_subset_input_destroy(input);
+  let out = null;
+  if(cut) {
+    // The cut still reads the source tables, so the source goes only after this copy
+    const result = subset.hb_face_reference_blob(cut);
+    const at = subset.hb_blob_get_data(result, 0);
+    const length = subset.hb_blob_get_length(result);
+    out = Buffer.from(new Uint8Array(subset.memory.buffer, at, length));
+    subset.hb_blob_destroy(result);
+    subset.hb_face_destroy(cut);
+  }
+  subset.hb_face_destroy(face);
+  subset.free(data);
+  if(!out) throw new Error("HarfBuzz refused the cut");
+  return out;
 }
 
 //--------------------------------------------------------------------------------- SVG inline (-s)
@@ -524,16 +607,16 @@ async function build() {
       const js = await fetchWithin(found.js, "JS", remoteMax);
       remoteCss = css.code;
       remoteJs = js.code;
-      // a tag leaves the document only once its body sits in the bundle
+      // A tag leaves the document only once its body sits in the bundle
       for(const tag of [...css.taken, ...js.taken]) html = html.split(tag).join("");
     } else {
       Log.warn("INLINE REMOTE: no remote CSS/JS found in <head>");
     }
   }
   const m = html.match(/\n([ \t]*)<head/);
-  const space = m ? m[1] : "";   // `<head>` indent, empty at column 0
-  const step = space || "  ";    // one level, two spaces when `<head>` shows none
-  const space2 = space + step;   // children of `<head>` and `<body>`
+  const space = m ? m[1] : "";  // `<head>` indent, empty at column 0
+  const step = space || "  ";   // one level, two spaces when `<head>` shows none
+  const space2 = space + step;  // children of `<head>` and `<body>`
   const cssDir = path.join(PATH, "styles");
   const cssList = fileList(cssDir, [".css"]);
   Log.ok(`CSS:${cssList.length}`);
@@ -549,12 +632,6 @@ async function build() {
     const b0 = bytes(cssBundle);
     cssBundle = await minifyCssSmart(cssBundle);
     Log.ok(`CSS min: ${b0} → ${bytes(cssBundle)}`);
-    if(fonts) {
-      // A face is looked up among the project files whatever folder holds them, and one
-      // the project does not carry is fetched from the address its @font-face states.
-      cssBundle = await processFonts(cssBundle, PATH, subsetText, subsetLigature,
-        path.join(PATH, "scripts"), fontMax);
-    }
   }
   else Log.warn("CSS bundle empty");
   const jsDir = path.join(PATH, "scripts");
@@ -604,6 +681,13 @@ async function build() {
   }
   else Log.warn("JS bundle empty");
   if(svgMax !== null && jsBundle) jsBundle = await inlineSvgs(jsBundle, PATH, svgMax);
+  if(fonts && cssBundle) {
+    // A face is looked up among the project files whatever folder holds them, and one
+    // the project does not carry is fetched from the address its @font-face states.
+    // A cut reads the page's own scripts as they enter the bundle.
+    cssBundle = await processFonts(cssBundle, PATH, `${plain}\n${local}`, subsetText,
+      subsetLigature, fontMax);
+  }
   html = removeExternalTags(html);
 
   if(cssBundle) {

@@ -23,7 +23,11 @@
   .login-panel.show { opacity: 1; transform: translateY(0); }
 
   .login-fields { flex: 1 1 auto; min-width: 0; }
-  .login-fields > .input-group { padding: 0 var(--space-sm); font-family: var(--font-mono); }
+  .login-fields > .input-group {
+    padding: 0 var(--space-sm);
+    border-radius: 0;
+    font-family: var(--font-mono);
+  }
   .login-fields > .input-group:focus-within { background: var(--surface); }
 
   .login-submit {

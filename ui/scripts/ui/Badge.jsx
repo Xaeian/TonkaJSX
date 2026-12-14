@@ -25,7 +25,7 @@ const Badge = ({ color, variant = "solid", size, icon, pos, class: className, ch
       {textEl}
     </span>
   );
-  // a badge wears its colour whole, so one taken away is the default, never none
+  // A badge wears its colour whole, so one taken away is the default, never none
   UI.prop(el, "color",
     () => el.getAttribute("color"),
     (v) => el.setAttribute("color", v || "neutral"));

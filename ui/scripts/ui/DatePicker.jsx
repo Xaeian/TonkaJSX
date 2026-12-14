@@ -55,7 +55,7 @@ const DatePicker = ({ format = "%Y-%m-%d %H:%M", value, name, onChange, onEnter,
     if(p.Y !== v.Y || p.m !== v.m || p.d !== v.d) return null;
     return date;
   }
-  // an empty or unreadable string parses to null, and `fmt` hands a null back
+  // An empty or unreadable string parses to null, and `fmt` hands a null back
   const toNative = (s) => fmt(parse(s, format), nativeFormat) || "";
   const fromNative = () => fmt(parse(field.value, nativeFormat), format);
 

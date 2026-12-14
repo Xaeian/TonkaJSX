@@ -154,6 +154,27 @@ const Panels = () => {
     </Panel>
   );
 
+  //---------------------------------------------------------------------------------- Clamped body
+
+  const STEPS = [
+    "Unpack the board", "Check the jumpers", "Plug in the probe", "Power from the bench",
+    "Read the supply current", "Flash the bootloader", "Flash the firmware", "Open the console",
+    "Read the version", "Run the self-test", "Calibrate the sensor", "Save the calibration",
+    "Reboot", "Read it back", "Label the board", "Box it",
+  ];
+  const heard = <code>onClamp</code>;
+  const clamped = (
+    <Panel compact clamp title="Bring-up" icon="checklist"
+      onClamp={(on) => { heard.textContent = `onClamp(${on})`; }}>
+      <stack gap="no">{STEPS.map((step, i) => <span>{`${i + 1}. ${step}`}</span>)}</stack>
+    </Panel>
+  );
+  const fits = (
+    <Panel compact clamp={4} title="clamp={4}" icon="sticky_note_2">
+      <p>One line under four, so no arrow.</p>
+    </Panel>
+  );
+
   //------------------------------------------------------------------------------------------ View
 
   return (
@@ -187,6 +208,18 @@ const Panels = () => {
           and says so in the middle of the panel, not under the tab strip.
         </p>
         {tabbedGrow}
+      </Panel>
+
+      <Panel title="Clamp" icon="unfold_more">
+        <p>
+          A body taller than 12 lines stands folded, and the arrow under it unfolds it.
+          A number sets the lines, and <code>.clamped</code> folds from code.
+        </p>
+        <row split align="start">
+          {clamped}
+          {fits}
+        </row>
+        <span tone="meta">{heard}</span>
       </Panel>
 
       <Panel title="Looks" icon="palette">

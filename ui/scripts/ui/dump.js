@@ -1,5 +1,5 @@
 // scripts/ui/dump.js
-//
+
 // Bytes as a person reads them: an offset, sixteen of them as hex, the same sixteen as text.
 // A file nothing else opens is opened this way once its bytes turn out not to be text,
 // and an Intel HEX is opened as the memory it describes, not as the records that describe it.
@@ -13,15 +13,16 @@
 
 /** A file as text to read: its bytes, or the memory an Intel HEX describes. */
 const Dump = (() => {
-  // bytes a dump shows; what a file holds past that is said in a note rather than drawn
-  const DUMP_BYTES = 64 * 1000;
+  // Bytes a dump shows: 2000 rows, few enough for `Code.open` to hold whole.
+  // What a file holds past that is said in a note rather than drawn.
+  const DUMP_BYTES = 32 * 1000;
 
   const hex = (n, width) => n.toString(16).padStart(width, "0");
 
-  // a byte as text: itself where the eye can read it, a dot everywhere else
+  // A byte as text: itself where the eye can read it, a dot everywhere else
   const glyph = (b) => b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : ".";
 
-  // one row of sixteen from `at`, addressed as `base + at`
+  // One row of sixteen from `at`, addressed as `base + at`
   function row(bytes, at, base) {
     const chunk = bytes.subarray(at, at + 16);
     const pairs = [...chunk].map(b => hex(b, 2));
@@ -37,7 +38,7 @@ const Dump = (() => {
     return out;
   }
 
-  // raw bytes, the first `DUMP_BYTES` of them, a note first when that is not the whole
+  // Raw bytes, the first `DUMP_BYTES` of them, a note first when that is not the whole
   function hexdump(bytes) {
     const lines = [];
     if(!bytes.length) lines.push("# empty file");
@@ -56,13 +57,13 @@ const Dump = (() => {
   // 03 and 05 name where execution starts, 01 ends it.
   const HEX_RECORD = /^:([0-9a-f]{2})([0-9a-f]{4})([0-9a-f]{2})((?:[0-9a-f]{2})*)([0-9a-f]{2})$/i;
 
-  // how many faults a dump lists before it counts the rest
+  // How many faults a dump lists before it counts the rest
   const FAULTS_SHOWN = 20;
 
-  // the checksum byte that brings the sum of `bytes` and itself to a multiple of 0x100
+  // The checksum byte that brings the sum of `bytes` and itself to a multiple of 0x100
   const checksum = (bytes) => (0x100 - bytes.reduce((n, b) => n + b, 0) % 0x100) % 0x100;
 
-  // the big-endian word at `at` of a record's data, a byte it lacks read as zero
+  // The big-endian word at `at` of a record's data, a byte it lacks read as zero
   const word = (data, at) => (data[at] ?? 0) * 0x100 + (data[at + 1] ?? 0);
 
   // An Intel HEX read up to its end record: its data in segments where it lies,
@@ -105,7 +106,7 @@ const Dump = (() => {
     return { segments: merge(chunks), entry, ended, faults };
   }
 
-  // chunks in address order, the ones that touch merged into one segment
+  // Chunks in address order, the ones that touch merged into one segment
   function merge(chunks) {
     const segments = [];
     for(const c of chunks.sort((a, b) => a.addr - b.addr)) {
@@ -149,7 +150,7 @@ const Dump = (() => {
 
   //--------------------------------------------------------------------------------------- Opening
 
-  // the controls a text file holds: tab, the line ends, vertical tab, form feed,
+  // The controls a text file holds: tab, the line ends, vertical tab, form feed,
   // and escape, which colours a log
   const TEXT_CONTROLS = new Set([0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x1b]);
 

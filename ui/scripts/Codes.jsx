@@ -1,6 +1,6 @@
 // scripts/Codes.jsx
 
-// a sample per language `Syntax` paints, in the order the picker offers them
+// A sample per language `Syntax` paints, in the order the picker offers them
 const SAMPLES = {
   json: `{
   "name": "tonka",
@@ -188,6 +188,10 @@ const Codes = () => {
       </p>
       <Markdown height="sm" text={SAMPLES.md}
         onCheck={(text) => Alert.inf(`${text.split("[x]").length - 1} boxes ticked`)} />
+      <p>
+        <code>Markdown.plain(text)</code> gives the words of the page on one line, for a row:
+      </p>
+      <p tone="meta">{Markdown.plain(SAMPLES.md)}</p>
     </Panel>
   );
 };

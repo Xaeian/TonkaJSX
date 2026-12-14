@@ -1,26 +1,35 @@
 // scripts/ui/ui.js
-//
+
 // Glue the components share, a section per concern:
-// mutators, the clipboard, scripts loaded on demand, inline marks, overlays and placement.
+// mutators, children laid in place, the clipboard, scripts loaded on demand, inline marks,
+// overlays and placement.
 // The `_` names before `UI` belong to the kit, shared by its files and never by an app.
 
 // `title` in JSX is the library tooltip, `Tooltip`, never the native one
 JSX.TitleAttr = "data-tooltip";
 
-// an http(s) address, running to the next space: what `linkify` and `markup` both take
+// An http(s) address, running to the next space: what `linkify` and `markup` both take
 const _URL = "https?://\\S+";
 
 // What a code span holds, and the marks a backslash keeps as text,
-// read alike by `UI.markup` and `Markdown`: no other mark opens inside either
+// read alike by `UI.markup` and `Markdown`: no other mark opens inside either.
 const _MARK_CODE = "[^`\\n]+";
 const _MARK_ESCAPED = "[\\\\`*_~\\[\\]()#+\\-.!|<>]";
 
-// the glyph every spinner of the kit turns
+// The glyph every spinner of the kit turns
 const _SPIN_ICON = "progress_activity";
 
-// a link that opens in a new tab, wearing `label` or else its own address
+// A link that opens in a new tab, wearing `label` or else its own address
 const _link = (url, label = url) =>
   JSX.createElement("a", { link: true, href: url, target: "_blank", rel: "noopener" }, label);
+
+// What a height puts on a box as `Code` and `Markdown` take it, null for none:
+// a preset as an attribute the stylesheet sizes, any other length as a style, a number in pixels
+function _height(height) {
+  if(height == null || height === "") return null;
+  if(["sm", "md", "lg"].includes(height)) return { height };
+  return { style: { height: typeof height === "number" ? height + "px" : String(height) } };
+}
 
 // `el` taken out of the page once its closing transition is over
 const _unmount = (el) => setTimeout(() => el.remove(), UI.duration(el));
@@ -32,12 +41,12 @@ const _unmount = (el) => setTimeout(() => el.remove(), UI.duration(el));
 // `_escape(root, fn)` puts an overlay on top and hands back its way off, for its close.
 const _escape = (() => {
   const open = [];
-  // the newest overlay still in the page: one taken out without its close holds nothing
+  // The newest overlay still in the page: one taken out without its close holds nothing
   function newest() {
     while(open.length && !open.at(-1).root.isConnected) open.pop();
     return open.at(-1);
   }
-  // a key from outside the newest overlay is that overlay's before anything else hears it
+  // A key from outside the newest overlay is that overlay's before anything else hears it
   document.addEventListener("keydown", (e) => {
     if(e.key !== "Escape") return;
     const top = newest();
@@ -46,7 +55,7 @@ const _escape = (() => {
     e.preventDefault();
     top.fn?.();
   }, true);
-  // a key from inside reaches its field first
+  // A key from inside reaches its field first
   document.addEventListener("keydown", (e) => {
     if(e.key !== "Escape" || e.defaultPrevented) return;
     const top = newest();
@@ -125,7 +134,7 @@ const UI = (() => {
         wasDisabled = el.disabled;
         if(iconEl) glyph = iconEl.textContent;
         else {
-          // the span of an `Icon` made by hand: the glue sits under the components
+          // The span of an `Icon` made by hand: the glue sits under the components
           iconEl = document.createElement("span");
           iconEl.className = "icon";
           iconEl.translate = false;
@@ -143,13 +152,33 @@ const UI = (() => {
     });
   }
 
+  //-------------------------------------------------------------------------------------- Children
+
+  /**
+   * `children` laid into `parent` in their order.
+   * A node already there stays where it is rather than being taken out and put back,
+   * so an open form keeps its focus and what is selected in it.
+   */
+  function keepChildren(parent, children) {
+    const kept = new Set(children);
+    for(const old of [...parent.childNodes]) {
+      if(!kept.has(old)) old.remove();
+    }
+    let at = parent.firstChild;
+    for(const child of children) {
+      if(child === at) { at = at.nextSibling; continue; }
+      parent.insertBefore(child, at);
+    }
+  }
+
   //------------------------------------------------------------------------------------- Clipboard
 
   let pendingWipe = null; // the `clearAfter` wipe still to come, if any
   let wipeTimer = null;
+  const GESTURES = ["touchend", "click", "keydown"]; // what lets a page write the clipboard
 
   /**
-   * Copies `text` and flashes a check on `btn`, a copy button wearing `content_copy`.
+   * Copies `text` and flashes a check on `btn`, which then wears its own glyph again.
    * `text` may be a promise of one, for words still on their way: the button spins meanwhile.
    * @param {Element} btn
    * @param {string|Promise<string>} text
@@ -165,7 +194,7 @@ const UI = (() => {
       ? clip("text/plain", Promise.resolve(text).then(asBlob))
       : navigator.clipboard.writeText(text);
     copied(btn, written, later);
-    // the wipe counts from the text's arrival; a text that never comes is said on `written`
+    // The wipe counts from the text's arrival; a text that never comes is said on `written`
     if(clearAfter > 0) Promise.resolve(text).then((t) => uncopy(t, clearAfter), () => {});
     return written;
   }
@@ -190,19 +219,32 @@ const UI = (() => {
   // the wipe lands only while the text is still there;
   // elsewhere it lands blind,
   // since a password left behind costs more than someone else's line of text.
+  // A browser that writes the clipboard inside a tap alone, as Safari, refuses the wipe:
+  // it lands blind in the next tap or key on the page, unless a newer copy came first.
   function uncopy(text, sec) {
     clearTimeout(wipeTimer);
     async function wipe() {
       if(pendingWipe !== wipe) return; // a newer copy owns the clipboard now
       if(!document.hasFocus()) { addEventListener("focus", wipe, { once: true }); return; }
-      pendingWipe = null;
       try {
         const can = await navigator.permissions?.query({ name: "clipboard-read" });
-        if(can?.state === "granted" && await navigator.clipboard.readText() !== text) return;
+        if(can?.state === "granted" && await navigator.clipboard.readText() !== text) {
+          pendingWipe = null;
+          return;
+        }
       }
       catch {} // no way to ask and no way to read: wipe anyway
-      try { await navigator.clipboard.writeText(""); }
-      catch {} // refused as well: the text stays, and nothing here can take it
+      blank();
+    }
+    // Written before any wait, so a tap still counts; refused, the next tap tries again
+    function blank() {
+      navigator.clipboard.writeText("").then(
+        () => { if(pendingWipe === wipe) pendingWipe = null; },
+        () => { for(const type of GESTURES) addEventListener(type, retry, true); });
+    }
+    function retry() {
+      for(const type of GESTURES) removeEventListener(type, retry, true);
+      if(pendingWipe === wipe) blank();
     }
     pendingWipe = wipe;
     wipeTimer = setTimeout(wipe, sec * 1000);
@@ -212,7 +254,7 @@ const UI = (() => {
   const uncopyNow = () => { clearTimeout(wipeTimer); pendingWipe?.(); };
 
   // `data`, a promise of a Blob of `type`, goes to the clipboard now, inside the click:
-  // Safari refuses a clipboard asked for after an await, and a promise is how bytes come later
+  // Safari refuses a clipboard asked for after an await, and a promise is how bytes come later.
   function clip(type, data) {
     if(typeof ClipboardItem !== "undefined") {
       return navigator.clipboard.write([new ClipboardItem({ [type]: data })]);
@@ -223,19 +265,24 @@ const UI = (() => {
     return Promise.reject(new Error("This browser copies text and nothing else"));
   }
 
-  // the spinner while a promise loads, then the check;
-  // the spinner puts its glyph back on the way out, so the check goes on after it
+  // The glyph a button wears between its checks, read at its first copy:
+  // a second copy inside the check's second would read the check itself
+  const copyGlyphs = new WeakMap();
+
+  // The spinner while a promise loads, then the check;
+  // the spinner puts its glyph back on the way out, so the check goes on after it.
   function copied(btn, written, waiting) {
+    if(!copyGlyphs.has(btn)) copyGlyphs.set(btn, btn.icon);
     if(waiting) btn.loading = true;
     written
       .finally(() => { if(waiting) btn.loading = false; })
       .then(() => {
         btn.icon = "check";
-        setTimeout(() => { btn.icon = "content_copy"; }, 1200);
+        setTimeout(() => { btn.icon = copyGlyphs.get(btn); }, 1200);
       }, () => {}); // a refusal is the caller's to say, on the promise handed back
   }
 
-  // a picture as PNG, drawn once at its own size; one already PNG goes as it is
+  // A picture as PNG, drawn once at its own size; one already PNG goes as it is
   async function toPng(blob) {
     if(blob.type === "image/png") return blob;
     const url = URL.createObjectURL(blob);
@@ -244,7 +291,7 @@ const UI = (() => {
       img.src = url;
       await img.decode();
       const cv = document.createElement("canvas");
-      // an SVG with no size of its own lands on 512px square
+      // An SVG with no size of its own lands on 512px square
       cv.width = img.naturalWidth || 512;
       cv.height = img.naturalHeight || 512;
       cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
@@ -358,7 +405,7 @@ const UI = (() => {
     let prevFocus = null;
     let hideTimer = null;
     let leave = null; // takes this overlay off the ones Escape reaches
-    // capture phase, so a handler that stops propagation cannot hide the event
+    // Capture phase, so a handler that stops propagation cannot hide the event
     function onDown(e) {
       if(root.contains(e.target)) return;
       if(dismiss === true || dismiss(e)) root.close();
@@ -372,7 +419,7 @@ const UI = (() => {
       root.hidden = false;
       onOpen?.(...args);
       requestAnimationFrame(() => root.classList.add("show"));
-      // through the property, so a component that wraps `close` is asked as well
+      // Through the property, so a component that wraps `close` is asked as well
       leave = _escape(root, dismiss ? () => root.close() : null);
       if(dismiss) document.addEventListener("pointerdown", onDown, true);
     };
@@ -435,6 +482,7 @@ const UI = (() => {
 
   return {
     prop, text, title, active, loading,
+    keepChildren,
     copy, copyPicture, uncopyNow,
     script,
     linkify, markup,

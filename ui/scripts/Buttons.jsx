@@ -25,7 +25,7 @@ const Buttons = ({ onClicks, onItems }) => {
 
   //--------------------------------------------------------------------------------------- Loading
 
-  // a fake request: button spins and stays disabled until it resolves
+  // A fake request: button spins and stays disabled until it resolves
   function busy(btn, ms) {
     btn.loading = true;
     setTimeout(() => { btn.loading = false; Alert.ok("Done"); }, ms);

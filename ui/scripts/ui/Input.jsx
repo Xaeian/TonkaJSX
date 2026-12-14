@@ -213,7 +213,7 @@ const Textarea = ({ value, rows = 3, auto, minRows, maxRows, name, onChange, onS
   }
   let grow = null;
   if(auto) {
-    // a field not laid out yet, hidden or not mounted, has no metrics: a grow would pin 0px,
+    // A field not laid out yet, hidden or not mounted, has no metrics: a grow would pin 0px,
     // so the observer grows it once it is laid out
     grow = () => {
       if(!field.offsetHeight) return;

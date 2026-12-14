@@ -92,7 +92,7 @@ const Menus = () => {
     </Menu>
   );
 
-  // button opens menu against itself
+  // Button opens menu against itself
   function trigger(btn, menu) {
     btn.addEventListener("click", () => menu.toggle(btn));
     return btn;

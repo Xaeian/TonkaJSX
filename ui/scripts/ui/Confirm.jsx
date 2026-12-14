@@ -1,9 +1,9 @@
 // scripts/ui/Confirm.jsx
 
-const _CONFIRM_GRACE_ms = 600;   // a click this soon after arming is ignored
-const _CONFIRM_WINDOW_ms = 3000; // the confirm step closes unconfirmed after this
+const _CONFIRM_GRACE_ms = 600;    // a click this soon after arming is ignored
+const _CONFIRM_WINDOW_ms = 3000;  // the confirm step closes unconfirmed after this
 
-// Three-step click flow on `btn`: idle -> wait -> confirm -> `onConfirm`.
+// Three-step click flow on `btn`: idle → wait → confirm → `onConfirm`.
 // `show(step)` updates the look.
 function _confirmFlow(btn, { show, onArm, onConfirm }) {
   let armed = false;
@@ -37,7 +37,7 @@ function _confirmFlow(btn, { show, onArm, onConfirm }) {
   });
 }
 
-// the tint of the confirm step: `color`, else `ok` on a primary button and `err` on the rest
+// The tint of the confirm step: `color`, else `ok` on a primary button and `err` on the rest
 const _confirmColor = (color, variant) => color || (variant === "primary" ? "ok" : "err");
 
 /**
@@ -70,7 +70,7 @@ const ConfirmBtn = ({
     confirm: ["check", confirmLabel],
   };
   const iconEl = <Icon name={icon} />;
-  const labelEl = <span>{label}</span>;
+  const labelEl = <span class="btn-label">{label}</span>;
   const btn = (
     <button {...rest} color={_confirmColor(color, variant)}
       class={["btn", variant && "btn-" + variant, size, "btn-confirm", className]}>
@@ -78,7 +78,7 @@ const ConfirmBtn = ({
       {Object.values(steps).map(([ic, lb]) => (
         <span class="confirm-ghost">
           <Icon name={ic} />
-          <span>{lb}</span>
+          <span class="btn-label">{lb}</span>
         </span>
       ))}
     </button>

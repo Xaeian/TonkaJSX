@@ -29,12 +29,12 @@
  */
 const Img = ({ src, alt, height, width, maxWidth, fit = "contain", minSquare, rounded, circle,
   border, fallbackText, onClick, class: className, ...rest }) => {
-  // a side as the stylesheet takes it: a preset by name, else a length, a number in pixels
+  // A side as the stylesheet takes it: a preset by name, else a length, a number in pixels
   const side = (v) => v == null || v === "" ? null
     : ["sm", "md", "lg"].includes(v) ? { preset: v }
     : { length: typeof v === "number" ? v + "px" : String(v) };
   const h = side(height), w = side(width), mw = side(maxWidth)?.length;
-  // given one side alone, the other follows the picture
+  // Given one side alone, the other follows the picture
   const heightOnly = h && !w, widthOnly = w && !h;
   const img = <img class="image-inner" alt={alt || ""} loading="lazy" />;
   const iconEl = <Icon />;

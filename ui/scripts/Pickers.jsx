@@ -7,7 +7,7 @@ const ICONS = [
 ];
 
 const Pickers = () => {
-  // row below follows three controls
+  // Row below follows three controls
   const nameIn = (
     <Input icon="label" value="API Keys" placeholder="Name"
       onChange={(v) => { label.textContent = v || "Untitled"; }} />

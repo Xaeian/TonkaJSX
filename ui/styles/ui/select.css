@@ -15,7 +15,7 @@
     background-clip: padding-box;
     padding-right: calc(var(--ctrl-pad) + 1.25rem);
   }
-  .select:hover:not(:disabled) { border-color: var(--border2); }
+  .select:hover:not(:disabled, :focus-visible) { border-color: var(--border2); }
   .select option { background: var(--surface); color: var(--text); padding: var(--space-sm); }
   .select option:checked { background: var(--accent); color: var(--bg2); }
 }

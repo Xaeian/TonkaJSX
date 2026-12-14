@@ -10,7 +10,7 @@
 const Alert = (() => {
   const ICON = { inf: "info", ok: "check_circle", wrn: "warning", err: "error" };
   const STAY_ms = { inf: 2500, ok: 2500, wrn: 3000, err: 10000 }; // unless a call gives its own
-  const _open = new Map(); // key -> { el, timer }
+  const _open = new Map(); // key → { el, timer }
   let _max = 5;
   let _stack = null;
   let _askId = 0;
@@ -21,7 +21,7 @@ const Alert = (() => {
     _stack.appendChild(el);
     _open.set(key, { el, timer: null, unanswered });
     while(_open.size > _max) close(_open.keys().next().value);
-    // a toast pushed out before its first frame never shows
+    // A toast pushed out before its first frame never shows
     requestAnimationFrame(() => { if(_open.get(key)?.el === el) el.classList.add("show"); });
   }
   function close(key) {
@@ -31,7 +31,7 @@ const Alert = (() => {
     _open.delete(key);
     entry.el.classList.remove("show");
     _unmount(entry.el);
-    // a question pushed out by the limit or by `clear` answers no
+    // A question pushed out by the limit or by `clear` answers no
     entry.unanswered?.();
   }
   function arm(key, ms) {
@@ -85,7 +85,7 @@ const Alert = (() => {
       function finish(answer) {
         if(answered) return;
         answered = true;
-        // the focus goes back from the question alone, never from where the person went since
+        // The focus goes back from the question alone, never from where the person went since
         const held = el.contains(document.activeElement);
         leave();
         close(key);

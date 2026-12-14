@@ -1,5 +1,5 @@
 // scripts/ui/kind.js
-//
+
 // What a file name says about its file: the glyph it wears, the colour that glyph carries,
 // and how the app opens it, as a picture, a PDF, text, what a gzip holds or bytes.
 // Names out of the kit's own vocabulary,
@@ -33,7 +33,7 @@ const Kind = (() => {
   /** Extensions opened as text: every one `LANG` paints, and plain ones that need no paint. */
   const TEXT_EXT = [...Object.keys(LANG), ...PLAIN_EXT];
 
-  // a glyph per kind, for a file that is not a picture
+  // A glyph per kind, for a file that is not a picture
   const FILE_ICONS = {
     pdf: "picture_as_pdf",
     doc: "article", docx: "article", odt: "article", rtf: "article",
@@ -55,7 +55,7 @@ const Kind = (() => {
     ttf: "font_download", otf: "font_download", woff: "font_download", woff2: "font_download",
   };
 
-  // a colour per glyph, so a row's stripe carries the same meaning as its icon
+  // A colour per glyph, so a row's stripe carries the same meaning as its icon
   const ICON_COLORS = {
     image: "teal", picture_as_pdf: "red", article: "blue", markdown: "blue",
     text_snippet: "gray",
@@ -73,7 +73,7 @@ const Kind = (() => {
   // `passwords.ini.bak` is an INI that happens to be a copy.
   const COPY_SUFFIX = /\.(bak|old|orig)$/i;
 
-  // the name without a copy's suffix, or as it is
+  // The name without a copy's suffix, or as it is
   const plainName = (name) => String(name).replace(COPY_SUFFIX, "");
 
   // a table's own entry, never one every object inherits (`constructor`, `toString`)
@@ -98,14 +98,14 @@ const Kind = (() => {
   /** Whether the name is a gzip. */
   const isGzip = (name) => ext(name) === "gz";
 
-  // A dump or a gzip fetches the whole file to show its head,
+  // A text, a gzip or a dump fetches the whole file to show it or its head,
   // so past this size such a file only downloads.
-  const FETCH_MAX = 8 * 1000 * 1000; // B
+  const FETCH_MAX = 8 * 1000 * 1000; // bytes
 
   /**
    * How a file opens: `image`, `pdf`, `text`, `gzip` for what it holds,
    * `dump` for the rest, which `Code.openBytes` shows as words when its bytes are text.
-   * The last two fetch the whole file, so one past 8MB is `null`: it only downloads.
+   * The last three fetch the whole file, so one past 8MB is `null`: it only downloads.
    * @param {string} name
    * @param {number} [size]  bytes, when the listing knows
    * @returns {"image"|"pdf"|"text"|"gzip"|"dump"|null}
@@ -113,8 +113,8 @@ const Kind = (() => {
   function opens(name, size = 0) {
     if(isImage(name)) return "image";
     if(isPdf(name)) return "pdf";
-    if(isText(name)) return "text";
     if(size > FETCH_MAX) return null;
+    if(isText(name)) return "text";
     return isGzip(name) ? "gzip" : "dump";
   }
 

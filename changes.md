@@ -1,5 +1,11 @@
 # Changes 🌰TonkaJSX
 
+## `1.2.8` Font cut
+
+- `-l` keeps only the icons a page names, `FILL` 1 included _(kit: 3877kB → 158kB)_
+- `-t` and `-l` read stylesheets too and warn about a family no font in use has
+- `serve` sends the headers of a project's `_headers`, and WebAssembly as such
+
 ## `1.2.7` Local project + CI
 
 - A path names a project outside workspace _(`./site`, `C:/sites/site`)_

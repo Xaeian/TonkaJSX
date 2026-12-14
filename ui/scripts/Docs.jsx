@@ -1,5 +1,5 @@
 // scripts/Docs.jsx
-//
+
 // A whole view built from kit: top dock with search, left dock with filters,
 // a document list in the middle, details on the right, status at the bottom.
 // Made for a fullbleed content area:
@@ -45,7 +45,7 @@ const DOCS = [
 const ME = "Ada Lovelace";
 
 const Docs = () => {
-  // a test a document passes when it stands at status `s`
+  // A test a document passes when it stands at status `s`
   const status = (s) => (d) => d.status === s;
   const BUCKETS = [
     { key: "all", label: "All", icon: "inbox", test: () => true },
@@ -159,7 +159,7 @@ const Docs = () => {
     );
   }
 
-  // eight documents: redrawing everything is cheaper than tracking what changed
+  // Eight documents: redrawing everything is cheaper than tracking what changed
   function render() {
     renderNav();
     renderList();

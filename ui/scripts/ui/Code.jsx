@@ -1,18 +1,14 @@
 // scripts/ui/Code.jsx
 
-// What a height puts on a box as `Code` and `Markdown` take it, null for none:
-// a preset as an attribute the stylesheet sizes, any other length as a style, a number in pixels
-function _height(height) {
-  if(height == null || height === "") return null;
-  if(["sm", "md", "lg"].includes(height)) return { height };
-  return { style: { height: typeof height === "number" ? height + "px" : String(height) } };
-}
-
 // Painting rebuilds the whole document and hands it to the parser.
 // A short file can afford that on every keystroke;
 // past this many characters it cannot, so its colours land once the typing has settled instead.
 const _PAINT_ALL = 40000;
 const _PAINT_ms = 120;
+
+// A dialog lays out every line at once: half a megabyte holds the page up to a second,
+// and as long again on every key. Past this many characters it holds a text's head.
+const _OPEN_MAX = 200 * 1000;
 
 /**
  * Source in its own colours, to read or to write.
@@ -98,6 +94,8 @@ const Code = ({ value = "", lang, height, readOnly, wrap, numbers, onChange,
  * `onSave` is what makes it writable:
  * given one, the footer gains a Save, and closing with unsaved text asks first.
  * It may return a promise, and the button waits on it.
+ * A text past 200k characters shows its head, how much of it said beside its language,
+ * and never saves.
  *
  * @param {string} name
  * @param {string} text
@@ -108,9 +106,12 @@ const Code = ({ value = "", lang, height, readOnly, wrap, numbers, onChange,
  */
 Code.open = (name, text, { onSave, lang } = {}) => {
   let dirty = false;
+  const cut = text.length > _OPEN_MAX;
+  if(cut) onSave = undefined; // a head saved would put its first part in place of the file
+  const shown = cut ? text.slice(0, _OPEN_MAX) : text;
 
   const box = (
-    <Code height="lg" wrap numbers value={text} lang={lang || name} readOnly={!onSave}
+    <Code height="lg" wrap numbers value={shown} lang={lang || name} readOnly={!onSave}
       onChange={() => { if(!dirty) hold(); }} />
   );
 
@@ -120,7 +121,7 @@ Code.open = (name, text, { onSave, lang } = {}) => {
   const closeBtn = <Button icon="close" onClick={() => modal.close()}>
     {onSave ? "Cancel" : "Close"}
   </Button>;
-  // once there is something to lose, leaving takes a second click and says what it costs
+  // Once there is something to lose, leaving takes a second click and says what it costs
   const dropBtn = onSave
     ? <ConfirmBtn icon="close" label="Cancel" confirmLabel="Discard" hidden
         onConfirm={() => close()} />
@@ -146,7 +147,14 @@ Code.open = (name, text, { onSave, lang } = {}) => {
   const badge = (
     <Badge variant="tint" color="neutral" size="sm" mono>{lang || Syntax.lang(name)}</Badge>
   );
-  const title = <span>{name} {badge}</span>;
+  // How much of a long text the box holds, in the bytes the file weighs
+  const weight = (words) => Kind.sizeText(new TextEncoder().encode(words).length);
+  const part = cut && (
+    <Badge variant="tint" color="wrn" size="sm" mono>
+      first {weight(shown)} of {weight(text)}
+    </Badge>
+  );
+  const title = <span>{name} {badge} {part}</span>;
   const modal = (
     <Modal once title={title} size="xl" noClickAway footer={<>{closeBtn}{dropBtn}{saveBtn}</>}
       onChange={(opened) => { if(opened) requestAnimationFrame(() => box.focus()); }}>

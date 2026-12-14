@@ -30,7 +30,7 @@ const QrCode = ({ text = "", size = 200, class: className, ...rest }) => {
     svg.setAttribute("width", size);
     svg.setAttribute("height", size);
   });
-  // a file needs a fixed size and a quiet zone, so any viewer and any scanner gets it right
+  // A file needs a fixed size and a quiet zone, so any viewer and any scanner gets it right
   UI.prop(el, "svg", () => code ? code.createSvgTag({ cellSize: 8, margin: 4 }) : "");
   el.text = text;
   return el;
@@ -58,7 +58,7 @@ const QrScan = ({ onScan, onError, class: className, ...rest }) => {
   let timer = 0;
   let run = 0; // the scan a camera answers: a stop while it is being asked for ends that one
 
-  // one frame to text or null, by whatever decoder the page has
+  // One frame to text or null, by whatever decoder the page has
   function decoder() {
     if("BarcodeDetector" in window) {
       const detector = new BarcodeDetector({ formats: ["qr_code"] });

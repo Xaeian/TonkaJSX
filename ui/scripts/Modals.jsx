@@ -93,7 +93,7 @@ const Modals = () => {
 
   //------------------------------------------------------------------------------------------ Once
 
-  // built on the click and taken out of the page once it closes
+  // Built on the click and taken out of the page once it closes
   function openOnce() {
     const modal = (
       <Modal once title="Once" size="sm"

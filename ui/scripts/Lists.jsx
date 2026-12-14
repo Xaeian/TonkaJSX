@@ -38,7 +38,7 @@ const Lists = () => {
   }
   render();
 
-  // the same rows in both containers, so the containers alone tell them apart
+  // The same rows in both containers, so the containers alone tell them apart
   const ITEMS = [["red", "item one"], ["amber", "item two"], ["green", "item three"]];
   const rows = () => ITEMS.map(([color, text]) => (
     <Panel inline stripe color={color} icon="key">{text}</Panel>

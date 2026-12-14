@@ -76,7 +76,7 @@ const FileDrop = ({
     </Empty>
   );
 
-  // click and keyboard: clear the selection when one is shown, else open the picker
+  // Click and keyboard: clear the selection when one is shown, else open the picker
   function activate() {
     if(zone.loading) return;
     if(zone.selected) { zone.selected = null; onClear?.(); }

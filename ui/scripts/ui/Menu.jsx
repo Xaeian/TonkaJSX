@@ -1,6 +1,6 @@
 // scripts/ui/Menu.jsx
 
-// auto placement tries these in order and takes the first that fits
+// Auto placement tries these in order and takes the first that fits
 const _MENU_PLACES = ["bottom-start", "top-start", "right-top", "left-top"];
 
 /**
@@ -29,7 +29,7 @@ const Menu = ({ title, pos = "auto", width, offsetX = 0, onChange, class: classN
   );
   let anchor = null;
   const opts = { dx: offsetX };
-  // the menu is fixed, so it is placed again on every scroll that moves its anchor
+  // The menu is fixed, so it is placed again on every scroll that moves its anchor
   function place() {
     if(pos !== "auto") { UI.place(root, anchor, pos, opts); return; }
     for(const p of _MENU_PLACES) if(UI.place(root, anchor, p, opts)) return;

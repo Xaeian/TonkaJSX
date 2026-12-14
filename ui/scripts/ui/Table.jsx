@@ -1,6 +1,6 @@
 // scripts/ui/Table.jsx
 
-// characters past which a cell carries its whole text in its tooltip as well
+// Characters past which a cell carries its whole text in its tooltip as well
 const _TABLE_TIP = 80;
 
 /**
@@ -34,7 +34,7 @@ const Table = ({ columns, rows, class: className, ...rest }) => {
   );
 };
 
-// one cell: a value as text in the colour of its kind, an element as it is
+// One cell: a value as text in the colour of its kind, an element as it is
 function _tableCell(value, align) {
   if(value?.nodeType) return <td text={align}>{value}</td>;
   const kind = value == null ? "null"

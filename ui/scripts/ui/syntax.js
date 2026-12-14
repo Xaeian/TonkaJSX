@@ -1,5 +1,5 @@
 // scripts/ui/syntax.js
-//
+
 // Text to coloured HTML.
 // Pure functions: no DOM, no element, nothing but a string in and a string out,
 // so a caller wanting the colours without the box can take just this.
@@ -11,7 +11,7 @@
 // `json` and the inline marks of `md` escape first all the same,
 // because none of their rules can match part of an entity.
 
-// the lines that open a block of Markdown, read alike by `Markdown` and the `md` painter
+// The lines that open a block of Markdown, read alike by `Markdown` and the `md` painter
 const _MD_FENCE = /^\s{0,3}(`{3,}|~{3,})\s*([\w.+-]*)/;
 const _MD_HEADING = /^\s{0,3}(#{1,6})\s+(.*?)[\s#]*$/;
 const _MD_ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
@@ -116,9 +116,9 @@ const Syntax = (() => {
   // Strings and comments are taken whole before anything else looks at the text,
   // so a keyword inside either of them stays where it belongs.
   const SQL_RE = new RegExp([
-    "('(?:''|[^'])*')",                 // a literal, a doubled quote staying inside it
-    `("(?:""|[^"])*")`,                 // a quoted identifier
-    "(--[^\\n]*|/\\*[\\s\\S]*?\\*/)",   // a comment, to the line end or to its closing pair
+    "('(?:''|[^'])*')",                // a literal, a doubled quote staying inside it
+    `("(?:""|[^"])*")`,                // a quoted identifier
+    "(--[^\\n]*|/\\*[\\s\\S]*?\\*/)",  // a comment, to the line end or to its closing pair
     "(\\b\\d+(?:\\.\\d+)?\\b)",
     "([A-Za-z_][\\w$]*)",
   ].join("|"), "g");
@@ -159,7 +159,7 @@ const Syntax = (() => {
     });
   }
 
-  // the inline marks of a line: code, bold, and a link's label and address
+  // The inline marks of a line: code, bold, and a link's label and address
   function inline(text) {
     return esc(text)
       .replace(/`[^`]+`/g, (m) => tag("str", m))

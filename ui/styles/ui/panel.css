@@ -149,6 +149,13 @@
   .panel-grow > .panel-body { flex: 1 1 auto; overflow-y: auto; }
   .panel-grow > .panel-body > [data-tab] { flex: 1 0 auto; }
 
+  .panel[clamped] > .panel-body {
+    overflow: hidden;
+    /* A mask reads alpha alone, so its black is no colour of the theme */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2lh), transparent);
+  }
+  .panel-clamp-btn { align-self: center; margin-bottom: var(--space-xs); }
+
   .panel[state="selected"], .panel[state="selected"]:hover {
     background: color-mix(in srgb, var(--inf2) 10%, var(--bg3));
   }

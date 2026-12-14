@@ -59,7 +59,7 @@ const Theme = (() => {
     return () => document.removeEventListener("theme:change", fn);
   }
 
-  // a system change counts only while no explicit choice is set
+  // A system change counts only while no explicit choice is set
   media.addEventListener("change", () => { if(!root.dataset.theme) emit(); });
 
   return { current, choice, isDark, set, toggle, remember, onChange };

@@ -1,7 +1,8 @@
 // serve.js
 //
 // Dev server for one project: a built `index.html` when there is one, else `app.html`
-// with every stylesheet and script linked in. Text files go out with `{{key}}` filled.
+// with every stylesheet and script linked in. Text files go out with `{{key}}` filled,
+// and every answer with the headers the project's `_headers` gives its path, as a host does.
 
 import http from "http";
 import fs from "fs";
@@ -27,6 +28,8 @@ const MIME_TYPES = {
   ".woff": "font/woff",
   ".woff2": "font/woff2",
   ".mp4": "video/mp4",
+  ".wasm": "application/wasm",
+  ".txt": "text/plain; charset=utf-8",
 };
 
 const TEXT_EXTS = new Set([".html", ".htm", ".css", ".js", ".jsx"]);
@@ -53,6 +56,24 @@ function logRequest(req, res, start) {
   const col = statusColor(res.statusCode);
   console.log(`← ${req.method} ${req.url} ${col}${res.statusCode}${c.reset} `
     + `${c.grey}[${time}] ${ms}ms${c.reset}`);
+}
+
+// The rules of the project's `_headers`, as Cloudflare Pages and Netlify read it:
+// a path, its `*` matching anything, then its headers indented under it, `Name: value` each
+function hostRules() {
+  const rules = [];
+  for(const line of (readFile("_headers") ?? "").split(/\r?\n/)) {
+    const text = line.trim();
+    if(!text || text.startsWith("#")) continue;
+    if(line === line.trimStart()) {
+      const pattern = text.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*");
+      rules.push({ path: new RegExp(`^${pattern}$`), headers: [] });
+      continue;
+    }
+    const at = text.indexOf(":");
+    if(at > 0) rules.at(-1)?.headers.push([text.slice(0, at).trim(), text.slice(at + 1).trim()]);
+  }
+  return rules;
 }
 
 function getUrlPath(req) {
@@ -126,6 +147,9 @@ const server = http.createServer((req, res) => {
   const vars = loadVars("serve");
   const start = Date.now();
   const urlPath = getUrlPath(req);
+  for(const rule of hostRules().filter(each => each.path.test(urlPath))) {
+    for(const [name, value] of rule.headers) res.setHeader(name, value);
+  }
   const noExt = !path.posix.basename(urlPath).includes(".");
   if(urlPath === "/" || noExt) {
     if(!getIndex(res, vars)) {

@@ -1,7 +1,8 @@
 /* styles/face/icons.css */
 
+/* Blank until the font comes: a glyph's name in a fallback font would show as a word */
 @font-face {
-  font-display: swap;
+  font-display: block;
   font-family: "Material Symbols Outlined";
   font-style: normal;
   font-weight: 100 700;

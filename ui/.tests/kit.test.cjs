@@ -1,5 +1,5 @@
 // .tests/kit.test.cjs
-//
+
 // `Kind`, `Dump`, `Syntax`, `UI` and `Theme` of `scripts/ui` as the page loads them,
 // over the few stand-ins they reach for: a fake clipboard, script tag, element and store.
 // Names, icons, colours and what opens how, the fetch cap included, and sizes in SI;
@@ -154,14 +154,14 @@ function element(attrs) {
     Kind.opens("site.tar.gz") === "gzip"
     && Kind.opens("fw.bin", 100) === "dump"
     && Kind.opens("fw.hex") === "dump");
-  ok("opens: a dump or a gzip past 8MB is null",
-    Kind.opens("fw.bin", 8 * MB) === "dump"
+  ok("opens: a text, a dump or a gzip past 8MB is null",
+    Kind.opens("big.log", 8 * MB) === "text"
+    && Kind.opens("big.log", 8 * MB + 1) === null
+    && Kind.opens("fw.bin", 8 * MB) === "dump"
     && Kind.opens("fw.bin", 8 * MB + 1) === null
     && Kind.opens("a.gz", 9 * MB) === null);
-  ok("opens: a picture, a pdf or a text of any size opens",
-    Kind.opens("a.png", 99 * MB) === "image"
-    && Kind.opens("a.pdf", 99 * MB) === "pdf"
-    && Kind.opens("big.log", 99 * MB) === "text");
+  ok("opens: a picture or a pdf of any size opens",
+    Kind.opens("a.png", 99 * MB) === "image" && Kind.opens("a.pdf", 99 * MB) === "pdf");
   ok("main: words and pictures copy, a PDF opens, the rest downloads",
     Kind.main("notes.md") === "copy"
     && Kind.main("a.png") === "copy"
@@ -208,7 +208,9 @@ function element(attrs) {
     Dump.text("fw.bin", bytes("Hi")) === `00000000  48 69${gap}  ${half}  |Hi|`);
   ok("an empty file says so", Dump.text("x.bin", new Uint8Array(0)) === "# empty file");
   ok("a long file shows its head and says how much it holds",
-    Dump.text("x.bin", new Uint8Array(70000)).startsWith("# first 64.0kB of 70.0kB\n00000000"));
+    Dump.text("x.bin", new Uint8Array(70000)).startsWith("# first 32.0kB of 70.0kB\n00000000"));
+  ok("a dump of any file stays under the 200k characters Code.open holds whole",
+    Dump.text("x.bin", new Uint8Array(8 * MB)).length < 200000);
   const inflated = await Dump.gunzip(gzipSync(Buffer.from("hello")));
   ok("gunzip opens a gzip", new TextDecoder().decode(inflated) === "hello");
   const read = (name, text) => Dump.read(name, bytes(text));
@@ -341,6 +343,14 @@ function element(attrs) {
   flash?.fn();
   ok("copy: the check flashes and the copy glyph comes back",
     !!flash && btn.icon === "content_copy");
+  const linkBtn = { loading: false, icon: "link" };
+  await UI.copy(linkBtn, "https://a.b/x");
+  await tick();
+  await UI.copy(linkBtn, "https://a.b/x"); // while the first check still shows
+  await tick();
+  timers.filter(t => t.ms === 1200).forEach(t => t.fn());
+  ok("copy: a button gets its own glyph back, a second copy during the check included",
+    linkBtn.icon === "link");
   UI.uncopyNow();
   await tick();
   ok("uncopyNow wipes at once", clip === "");

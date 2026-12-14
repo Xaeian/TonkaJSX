@@ -1,5 +1,5 @@
 // scripts/ui/Markdown.jsx
-//
+
 // A text read in two passes: `_mdParse` turns its lines into blocks of plain data,
 // and `_mdRender` draws those, the one part that knows the page.
 
@@ -35,7 +35,7 @@ const Markdown = ({ text = "", height, image = (src) => src, breaks, onCheck,
   const el = <div {...rest} {...tall} class={["markdown", className]} scroll={!!tall}></div>;
   let source = "";
 
-  // the box on line `at` of the text flipped, the page drawn again and the text handed on
+  // The box on line `at` of the text flipped, the page drawn again and the text handed on
   function check(at) {
     const lines = source.split("\n");
     lines[at] = lines[at].replace(/\[([ xX])\]/, (box, mark) => mark === " " ? "[x]" : "[ ]");
@@ -44,7 +44,7 @@ const Markdown = ({ text = "", height, image = (src) => src, breaks, onCheck,
   }
 
   UI.prop(el, "text", () => source, (v) => {
-    // one kind of line end, so a line number points at the same line in both
+    // One kind of line end, so a line number points at the same line in both
     source = String(v ?? "").replace(/\r\n?/g, "\n");
     const blocks = _mdParse(source.split("\n"), 0);
     el.replaceChildren(..._mdRender(blocks, { image, breaks, check: onCheck && check }));
@@ -53,9 +53,21 @@ const Markdown = ({ text = "", height, image = (src) => src, breaks, onCheck,
   return el;
 };
 
+/**
+ * The words of a Markdown page on one line, its marks gone: a link as its label,
+ * a picture as its alt, a table cell after cell, a box as nothing.
+ * The start of a page for a row with no room for the page itself.
+ * @param {string} text
+ * @returns {string}
+ */
+Markdown.plain = (text) => {
+  const lines = String(text ?? "").replace(/\r\n?/g, "\n").split("\n");
+  return _mdPlain(_mdParse(lines, 0)).replace(/\s+/g, " ").trim();
+};
+
 //------------------------------------------------------------------------------------------- Parse
 
-// a table's second line: dashes for every column, a colon on the side it aligns to
+// A table's second line: dashes for every column, a colon on the side it aligns to
 const _MD_TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 
 // The blocks a line may open, tried in this order: `test` asks whether `lines[i]` opens one,
@@ -70,7 +82,7 @@ const _MD_OPENERS = [
   { test: _mdTableAt, read: _mdTable },
 ];
 
-// the opener of the block `lines[i]` starts, none for a line of a paragraph
+// The opener of the block `lines[i]` starts, none for a line of a paragraph
 const _mdOpener = (lines, i) => _MD_OPENERS.find(opener => opener.test(lines, i));
 
 // The blocks of `lines` as plain data, top to bottom.
@@ -93,7 +105,7 @@ function _mdParse(lines, base) {
   return blocks;
 }
 
-// a fence up to the one that closes it, or to the end of the text
+// A fence up to the one that closes it, or to the end of the text
 function _mdFence(lines, i) {
   const [, fence, lang] = lines[i].match(_MD_FENCE);
   const end = new RegExp(`^\\s{0,3}${fence[0]}{${fence.length},}\\s*$`);
@@ -111,7 +123,7 @@ function _mdRule(lines, i) {
   return { block: { type: "rule" }, next: i + 1 };
 }
 
-// what a quote holds is a page of its own, a quote within it included
+// What a quote holds is a page of its own, a quote within it included
 function _mdQuote(lines, i, base) {
   const from = i;
   const quoted = [];
@@ -119,7 +131,7 @@ function _mdQuote(lines, i, base) {
   return { block: { type: "quote", blocks: _mdParse(quoted, base + from) }, next: i };
 }
 
-// a table: its head, how each column aligns, and every row cut or padded to the head
+// A table: its head, how each column aligns, and every row cut or padded to the head
 function _mdTable(lines, i) {
   const head = _mdCells(lines[i]);
   const align = _mdCells(lines[i + 1]).map(_mdAlign);
@@ -131,7 +143,7 @@ function _mdTable(lines, i) {
   return { block: { type: "table", head, align, rows }, next: i };
 }
 
-// a paragraph: its lines up to a blank one or one that opens a block
+// A paragraph: its lines up to a blank one or one that opens a block
 function _mdPara(lines, i, base) {
   const para = [];
   for(; i < lines.length && lines[i].trim() && !_mdOpener(lines, i); i++) {
@@ -140,7 +152,7 @@ function _mdPara(lines, i, base) {
   return { block: { type: "para", lines: para }, next: i };
 }
 
-// the cells of a table line, its outer pipes dropped; `\|` is a pipe inside a cell
+// The cells of a table line, its outer pipes dropped; `\|` is a pipe inside a cell
 function _mdCells(line) {
   return line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "")
     .split(/(?<!\\)\|/)
@@ -154,7 +166,7 @@ function _mdTableAt(lines, i) {
     && _mdCells(lines[i]).length === _mdCells(rule).length;
 }
 
-// how a column aligns by its rule cell: `:-:` center, `-:` right, the way text runs otherwise
+// How a column aligns by its rule cell: `:-:` center, `-:` right, the way text runs otherwise
 function _mdAlign(rule) {
   if(!rule.endsWith(":")) return null;
   return rule.startsWith(":") ? "center" : "right";
@@ -192,21 +204,21 @@ function _mdList(lines, i, base) {
     }
     else break;
   }
-  // an ordered list counts on from the number its first item gives
+  // An ordered list counts on from the number its first item gives
   const start = ordered && parseInt(marker, 10) !== 1 ? parseInt(marker, 10) : null;
   return { block: { type: "list", ordered, start, items }, next: i };
 }
 
 //------------------------------------------------------------------------------------------ Render
 
-// a box opening a line or a list item: `[ ]` to do, `[x]` done
+// A box opening a line or a list item: `[ ]` to do, `[x]` done
 const _MD_BOX = /^\[([ xX])\]\s+/;
 
 // What inline text holds beside the marks of `UI.markup`: `[label](url)` links,
 // `![alt](src)` pictures, a `"title"` after either left out, and `<https://...>` addresses
 const _MD_LINK = /(!?)\[([^[\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)|<(https?:\/\/[^>\s]+)>/dg;
 
-// a code span and an escape, as `UI.markup` reads them: no link opens or closes inside one
+// A code span and an escape, as `UI.markup` reads them: no link opens or closes inside one
 const _MD_KEPT = new RegExp("`" + _MARK_CODE + "`|\\\\" + _MARK_ESCAPED, "g");
 
 // The blocks `_mdParse` gives as elements; `opts` is what the page asks of them:
@@ -215,7 +227,7 @@ function _mdRender(blocks, opts) {
   return blocks.map(block => _MD_DRAW[block.type](block, opts));
 }
 
-// each kind of block, drawn
+// Each kind of block, drawn
 const _MD_DRAW = {
   code: ({ lang, text }) => {
     const pre = <pre class="code"></pre>;
@@ -272,29 +284,67 @@ function _mdText(text, at, { image, check }) {
   ];
 }
 
-// Inline marks as `UI.markup` reads them, with links, addresses and pictures between them.
+// Inline text in pieces: `{marks}` for `UI.markup`, and the links, addresses and pictures
+// between them, `{link, label}`, `{address}` and `{picture, alt}`.
 // Links are looked for in a copy with every code span and escape blanked out,
 // so a bracket inside one is no bracket at all;
 // the copy is as long as the text, so what it finds stands at the same place in the text.
-function _mdInline(text, image) {
+function _mdPieces(text) {
   const blank = text.replace(_MD_KEPT, (kept) => "x".repeat(kept.length));
   const out = [];
   let at = 0;
   for(const m of blank.matchAll(_MD_LINK)) {
-    // each group as the text has it, a label's blanked spans back as they were written
+    // Each group as the text has it, a label's blanked spans back as they were written
     const [bang, label, url, address] = m.indices.slice(1)
       .map(span => span && text.slice(...span));
-    out.push(...UI.markup(text.slice(at, m.index)));
-    if(bang) out.push(_mdPicture(url, label, image));
-    else if(address) out.push(_link(address));
-    else out.push(_link(url, label ? _mdLabel(label) : url));
+    out.push({ marks: text.slice(at, m.index) });
+    if(bang) out.push({ picture: url, alt: label });
+    else if(address) out.push({ address });
+    else out.push({ link: url, label });
     at = m.index + m[0].length;
   }
-  out.push(...UI.markup(text.slice(at)));
+  out.push({ marks: text.slice(at) });
   return out;
 }
 
-// a link's label with its marks live and an address in it as text: a link holds no link
+// Inline marks as `UI.markup` reads them, with links, addresses and pictures between them
+function _mdInline(text, image) {
+  return _mdPieces(text).flatMap(piece => {
+    if(piece.picture) return [_mdPicture(piece.picture, piece.alt, image)];
+    if(piece.address) return [_link(piece.address)];
+    if(piece.link) return [_link(piece.link, piece.label ? _mdLabel(piece.label) : piece.link)];
+    return UI.markup(piece.marks);
+  });
+}
+
+// The words of inline text: its marks gone, a link as its label, a picture as its alt
+function _mdWords(text) {
+  return _mdPieces(text).map(piece => {
+    if(piece.picture) return piece.alt;
+    if(piece.address) return piece.address;
+    if(piece.link) return piece.label || piece.link;
+    return UI.markup(piece.marks).map(part => part.textContent ?? part).join("");
+  }).join("");
+}
+
+// The words of each kind of block, a box at the start of a line left out
+const _MD_WORDS = {
+  code: ({ text }) => text,
+  heading: ({ text }) => _mdWords(text),
+  rule: () => "",
+  quote: ({ blocks }) => _mdPlain(blocks),
+  list: ({ items }) => items
+    .map(item => `${item.lines.map(_mdLineWords).join(" ")} ${_mdPlain(item.lists)}`).join(" "),
+  table: ({ head, rows }) => [head, ...rows].flat().map(_mdWords).join(" "),
+  para: ({ lines }) => lines.map(_mdLineWords).join(" "),
+};
+
+const _mdLineWords = (line) => _mdWords(line.text.replace(_MD_BOX, ""));
+
+// The words of `blocks`, a space between every two
+const _mdPlain = (blocks) => blocks.map(block => _MD_WORDS[block.type](block)).join(" ");
+
+// A link's label with its marks live and an address in it as text: a link holds no link
 function _mdLabel(label) {
   return UI.markup(label).map(part => part.nodeName === "A" ? part.textContent : part);
 }

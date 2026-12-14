@@ -1,5 +1,8 @@
 // scripts/ui/Panel.jsx
 
+// Lines a card's body keeps folded under `clamp` with no number of its own
+const _CLAMP_LINES = 12;
+
 /**
  * Content container. Two layouts:
  *   default  card: head (icon, meta, title, actions, tabs), toolbar, body
@@ -17,6 +20,8 @@
  *
  * Space: `grow` takes the free height and scrolls the body, which a tab pane then fills;
  * `height` fixes the height, `maxWidth` caps the width and centers the panel.
+ * `clamp` folds a card's body taller than 12 lines, or the number it gives, to that height,
+ * and an arrow under it unfolds and folds it; a body that fits wears no arrow.
  *
  * State: `state` selected|armed|moved|danger tints the background,
  * and `done` steps the row back, faded on a darker ground.
@@ -25,17 +30,20 @@
  * `title` heads a card and is the tooltip of an inline row.
  * A click among the `actions` is theirs, never the Panel's `onClick` as well.
  *
- * Mutators: .title, .icon, .color, .state, .selected, .value (the open tab)
+ * Mutators: .title, .icon, .color, .state, .selected, .value (the open tab),
+ * .clamped (whether a `clamp` body is folded, setter silent)
  *
  * @param {object} props
  * @param {Array<{key:string, label?:string, icon?:string}>} [props.tabs]
  * @param {string} [props.value]  open tab key, the first by default
  * @param {(key:string) => void} [props.onChange]  tab change
+ * @param {boolean|number} [props.clamp]  `true` for 12 lines
+ * @param {(clamped:boolean) => void} [props.onClamp]  the arrow folded or unfolded the body
  */
 const Panel = ({
   inline, stack, stripe, color, tint, dashed, ghost, glow, flash, size, compact, grow, flush,
-  height, maxWidth, selected, state, icon, title, meta, actions, toolbar, tabs, value, onChange,
-  onClick, class: className, children, ...rest
+  height, maxWidth, clamp, selected, state, icon, title, meta, actions, toolbar, tabs, value,
+  onChange, onClamp, onClick, class: className, children, ...rest
 }) => {
   const cls = ["panel", size, className, {
     "panel-inline": inline, "panel-stack": stack, "panel-stripe": stripe,
@@ -81,6 +89,8 @@ const Panel = ({
   const titleEl = hasHead ? <h3 class="panel-title" hidden={!title}>{title || ""}</h3> : null;
   const tabBar = hasTabs ? <div class="panel-tabs"></div> : null;
   const body = <div class="panel-body">{children}</div>;
+  const foldBtn = clamp ? <IconBtn icon="expand_more" size="sm" variant="ghost" title="Unfold"
+    hidden class="panel-clamp-btn" onClick={() => { fold(!folded); onClamp?.(folded); }} /> : null;
   const el = attach(
     <div {...rest} {...attrs}>
       {hasHead ? (
@@ -96,11 +106,40 @@ const Panel = ({
       ) : null}
       {toolbar ? <div class="panel-toolbar">{toolbar}</div> : null}
       {body}
+      {foldBtn}
     </div>
   );
   UI.prop(el, "title",
     () => titleEl ? titleEl.textContent : "",
     (v) => { if(titleEl) { titleEl.textContent = v || ""; titleEl.hidden = !v; } });
+
+  // `clamp`: the body capped at its lines while folded, measured once laid out
+  // and again whenever what it holds changes size, as a picture loading in does.
+  // What it holds is watched rather than the body, whose cap would answer its own change;
+  // a body of bare text has nothing else to watch.
+  let folded = true;
+  const lines = clamp === true ? _CLAMP_LINES : clamp;
+  function fold(on) {
+    folded = on;
+    foldBtn.icon = on ? "expand_more" : "expand_less";
+    foldBtn.title = on ? "Unfold" : "Fold";
+    measure();
+  }
+  // The cap counts the body's own line height, its padding on top of it
+  function measure() {
+    const css = getComputedStyle(body);
+    const cap = lines * parseFloat(css.lineHeight)
+      + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom);
+    const cut = body.scrollHeight > cap + 1; // a pixel of rounding is no line
+    foldBtn.hidden = !cut;
+    el.toggleAttribute("clamped", folded && cut);
+    body.style.maxHeight = folded && cut ? `${cap}px` : "";
+  }
+  if(clamp) {
+    const sizes = new ResizeObserver(measure);
+    for(const part of body.children.length ? body.children : [body]) sizes.observe(part);
+    UI.prop(el, "clamped", () => folded, (v) => fold(!!v));
+  }
 
   // tabs: buttons in the head, panes (`[data-tab]`) the body's own children,
   // so the panes of a tabbed panel inside one are that panel's to show

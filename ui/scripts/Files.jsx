@@ -1,6 +1,6 @@
 // scripts/Files.jsx
 
-// a listing as a server hands one over: names and weights in bytes, one per way a file opens
+// A listing as a server hands one over: names and weights in bytes, one per way a file opens
 const LISTING = [
   ["photo.jpg", 2300000],
   ["report.pdf", 860000],
@@ -11,7 +11,7 @@ const LISTING = [
   ["film.mp4", 94000000],
 ];
 
-// the head of a firmware image: its first vectors, then a name and erased flash
+// The head of a firmware image: its first vectors, then a name and erased flash
 const FIRMWARE = Uint8Array.from([
   0x00, 0x50, 0x00, 0x20, 0x99, 0x01, 0x00, 0x08, 0x6d, 0x0d, 0x00, 0x08, 0x71, 0x0d, 0x00, 0x08,
   0x75, 0x0d, 0x00, 0x08, 0x79, 0x0d, 0x00, 0x08, 0x7d, 0x0d, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00,
