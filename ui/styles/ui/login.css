@@ -3,6 +3,7 @@
 @layer components {
   .login { position: relative; }
   .login-logged { color: var(--accent); }
+  .login-card { width: min(320px, 100%); margin: var(--space-3xl) auto 0; }
 
   .login-panel {
     --login-offset: 14px;
@@ -21,6 +22,7 @@
     transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
   }
   .login-panel.show { opacity: 1; transform: translateY(0); }
+  .login-card .login-panel { position: static; width: auto; opacity: 1; transform: none; }
 
   .login-fields { flex: 1 1 auto; min-width: 0; }
   .login-fields > .input-group {

@@ -5,21 +5,21 @@
 
 /**
  * A session shaped as `createSession` makes one, with no server behind it:
- * any name signs in with the password `demo`.
+ * any name signs in with the password `demo`, and any other password gets a server's 401.
  * @returns {{ login, logout, onChange }}
  */
 function demoSession() {
-  let state = { status: "anon", user: null, error: null };
+  let state = { status: "anon", user: null, httpStatus: null };
   const subs = new Set();
   function set(next) {
     state = next;
     for(const fn of subs) fn(state);
   }
   function login(username, password) {
-    if(password === "demo") set({ status: "auth", user: { username }, error: null });
-    else set({ status: "error", user: null, error: "Wrong password (hint: demo)" });
+    if(password === "demo") set({ status: "auth", user: { username }, httpStatus: null });
+    else set({ status: "error", user: null, httpStatus: 401 });
   }
-  const logout = () => set({ status: "anon", user: null, error: null });
+  const logout = () => set({ status: "anon", user: null, httpStatus: null });
   // A new listener hears the state at once, as with `createSession`
   function onChange(fn) {
     subs.add(fn);
@@ -116,7 +116,7 @@ const App = () => {
           <spacer />
           {search}
           {themeToggle}
-          <Login session={demoSession()} />
+          <Login session={demoSession()} wrongLabel="Wrong password (hint: demo)" />
         </Topbar>
       }
       footer={

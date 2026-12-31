@@ -498,6 +498,9 @@
     dave.click();
     ok("selection",
       dave.selected && dave.getAttribute("state") === "selected" && dave.hasAttribute("tint"));
+    await frame(250);
+    const { borderLeftColor, borderRightColor } = getComputedStyle(dave);
+    ok("its stripe goes all round", borderLeftColor === borderRightColor);
     dave.click();
     ok("selection clears", !dave.selected);
     ok("states row",
@@ -673,6 +676,49 @@
     loginBtn.click();
     await frame(50);
     ok("a click signs out", loginBtn.label === "Login" && !loginBtn.hasAttribute("data-tooltip"));
+    const said = [];
+    const account = Login({
+      session: { login: () => {}, logout: () => {}, onChange: (fn) => said.push(fn) },
+      userLabel: "Name", signInLabel: "Enter", signOutLabel: "Leave", failLabel: "No luck",
+    });
+    q(".topbar").append(account);
+    account.open();
+    await frame(80);
+    ok("login: opened by the page, its words replaced", !q(".login-panel", account).hidden
+      && document.activeElement.placeholder === "Name" && q(".btn", account).label === "Enter");
+    for(const fn of said) fn({ status: "error", user: null, error: null });
+    ok("login: no reason given, so its own", q(".login-error", account).textContent === "No luck");
+    for(const fn of said) fn({ status: "auth", user: { username: "ada" }, error: null });
+    ok("login: signed in, its way out named", q(".btn", account).label === "ada"
+      && q(".btn", account).dataset.tooltip === "Leave");
+    account.remove();
+    const loginHeard = [];
+    const reasons = Login({
+      session: { login: () => {}, onChange: (fn) => loginHeard.push(fn) },
+      wrongLabel: "W", busyLabel: "B", offlineLabel: "O", failLabel: "F",
+    });
+    q(".topbar").append(reasons);
+    function told(httpStatus) {
+      for(const fn of loginHeard) fn({ status: "error", user: null, httpStatus });
+      return q(".login-error", reasons).textContent;
+    }
+    const loginWhy = [401, 429, null, 500, undefined].map(told).join("");
+    ok("login: a failed try says why by its status", loginWhy === "WBOFF", loginWhy);
+    reasons.remove();
+    const card = Login({ card: true, session: { login: () => {}, onChange: () => {} } });
+    const cardContent = q(".content");
+    cardContent.append(card);
+    card.open();
+    await frame(80);
+    const cardBox = card.getBoundingClientRect();
+    const contentBox = cardContent.getBoundingClientRect();
+    const sides = [cardBox.left - contentBox.left,
+      contentBox.left + cardContent.clientWidth - cardBox.right].map(Math.round);
+    ok("login card: the form alone, open, in the middle",
+      !q(".login-panel", card).hidden && !q(":scope > .btn", card)
+      && document.activeElement.placeholder === "Username" && sides[0] === sides[1],
+      JSON.stringify(sides));
+    card.remove();
 
     //--------------------------------------------------------------------------------------- Docks
 
@@ -688,9 +734,22 @@
     const free = q(".dock", panelOf(`scroll="auto"`));
     ok(`scroll="auto" keeps no room for a bar that does not show, scroll keeps it`,
       barRoom(free) === 0 && barRoom(scrolling) > 0, `${barRoom(free)}, ${barRoom(scrolling)}`);
-    ok("middle stack scrolls", qa(".dock-row > stack[scroll][pad='md']", view).length === 2);
+    ok("middle stack scrolls", qa(".dock-row > stack[scroll][pad='md']", view).length === 3);
     const grow = qa(".panel", view).find((p) => p.title === "grow");
     ok("grow panel holds its dock", q(".dock-left", grow).offsetHeight > 100);
+    const folding = q(".dock-row", panelOf("Fold"));
+    const boxes = () => [...folding.children].map((el) => el.getBoundingClientRect());
+    const [side, beside] = boxes();
+    ok("a fold dock stands beside the content", side.right <= beside.left && side.width === 200);
+    await viewport(600);
+    await frame(200);
+    const [below, above] = boxes();
+    ok("and goes under it on a narrow screen, each the whole width and half the height",
+      below.top >= above.bottom && Math.abs(below.height - above.height) < 10
+      && below.width === folding.clientWidth && above.width === folding.clientWidth,
+      JSON.stringify([below, above]));
+    await viewport(1280);
+    await frame(200);
 
     //----------------------------------------------------------------------------------- FileDrops
 

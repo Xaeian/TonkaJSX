@@ -70,6 +70,17 @@ const Docks = () => {
         </DockRow>
       </Panel>
 
+      <Panel title="Fold" icon="vertical_split" flush height="240px">
+        <DockRow>
+          <Dock pos="left" width="200px" scroll fold>
+            <stack gap="xs">{items(8)}</stack>
+          </Dock>
+          <stack scroll pad="md">
+            <span tone="meta">a narrow screen puts the dock under this, half the height each</span>
+          </stack>
+        </DockRow>
+      </Panel>
+
       <Panel title="Scroll or grow" icon="unfold_more">
         <p>
           With <code>scroll</code> a dock scrolls inside a bounded parent,

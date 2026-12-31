@@ -89,6 +89,13 @@ const Inputs = () => {
         <span tone="note">Escape puts the host back.</span>,
         <span tone="note">The proxy field opens with its box.</span>,
       )}
+
+      <h4>Login card</h4>
+      <p>
+        With <code>card</code> the sign-in stands alone, for a page that is only a sign-in.
+        Any name enters with the password <code>demo</code>; a wrong one says why.
+      </p>
+      <Login card session={demoSession()} wrongLabel="Wrong password (hint: demo)" />
     </Panel>
   );
 };

@@ -9,7 +9,7 @@ const _CLAMP_LINES = 12;
  *   inline   one row: icon, main, actions; `stack` piles the main (a name over its details)
  *
  * Looks, combined freely:
- *   stripe    right edge accent
+ *   stripe    right edge accent, all round the panel while it is selected
  *   color     palette name for the stripe and the icon; `tint` picks the muted twin
  *   dashed, ghost
  *   glow      hover border

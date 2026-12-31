@@ -72,7 +72,12 @@ An Img's `height` and `width` take `sm md lg` (40, 80, 160px), a Code's or a Mar
 ```jsx
 <Shell
   sidebar={<Sidebar>{navButtons}<spacer /><ThemeBtn /></Sidebar>}
-  topbar={<Topbar><TopbarLogo mark={<Logo />}>App</TopbarLogo><spacer /><SearchInput fold /><Login session={Session} /></Topbar>}
+  topbar={
+    <Topbar>
+      <TopbarLogo mark={<Logo />}>App</TopbarLogo>
+      <spacer /><SearchInput fold /><Login session={Session} />
+    </Topbar>
+  }
   footer={<Footer left={section} center={credits} right={counters} />}>
   <Content>{views}</Content>
 </Shell>
@@ -84,29 +89,36 @@ An Img's `height` and `width` take `sm md lg` (40, 80, 160px), a Code's or a Mar
 - A `Topbar` child with `fold` moves under a More button on a narrow screen and back on a wide one.
 - `TopbarLogo mark img alt` with `.img`: a mark offering `_spin()` and `_rest()`, as `Logo` does, spins while its link is hovered or focused.
 - `Footer left center right` slots are elements to mutate; an icon and its words are one `<inline>`.
-- `Login session` signs in through `login(user, pass)`, `logout()` and `onChange(fn)` reporting `{status, user, error}`; signed in, its button names the user and a click signs out.
-- `content.fullbleed = true` hands padding and scroll to the view, a `<stack fill gap="no">` of `<Dock pos="top|bottom|left|right" width tint scroll>` around a `<DockRow>`.
+- `Login session userLabel passLabel signInLabel signOutLabel` with `.open()` signs in through `login(user, pass)`, `logout()` and `onChange(fn)` reporting `{status, user, httpStatus}`; signed in, its button names the user and a click signs out.
+- A failed try says why: `wrongLabel` on 401, `busyLabel` on 429, `offlineLabel` when no answer came (`null`), `failLabel` on anything else.
+- `Login card` stands its form alone, centred, for sign-in pages; `.open()` focuses its first field.
+- `content.fullbleed = true` hands padding and scroll to the view, a `<stack fill gap="no">` of `<Dock pos="top|bottom|left|right" width tint scroll fold>` around a `<DockRow>`.
 - A `DockRow` takes the free height of its parent, or its content's where the parent sets none.
+- A left or right `Dock` with `fold` goes under the content on a narrow screen, the two sharing the height.
 
 **Panel**
 
 ```jsx
-<Panel title="Users" icon="group" meta={<Badge>12</Badge>} actions={<Button icon="add">New</Button>}
+<Panel title="Users" icon="group"
+  meta={<Badge>12</Badge>}
+  actions={<Button icon="add">New</Button>}
   toolbar={<Input icon="search" clear onChange={filter} />}>
   {rows}
 </Panel>
 
-<Panel title="Settings" tabs={[{ key: "general", icon: "tune", label: "General" }]} onChange={(key) => ...}>
+<Panel title="Settings" tabs={[{ key: "general", icon: "tune", label: "General" }]}
+  onChange={(key) => ...}>
   <TabPanel value="general">...</TabPanel>
 </Panel>
 
-<Panel inline stripe color="red" icon="key" title="Open" onClick={open} actions={<IconConfirmBtn onConfirm={remove} />}>
+<Panel inline stripe color="red" icon="key" title="Open" onClick={open}
+  actions={<IconConfirmBtn onConfirm={remove} />}>
   <strong>API_KEY</strong>
 </Panel>
 ```
 
 - Looks: `stripe color tint dashed ghost glow flash compact flush size`; space: `grow height maxWidth`; `inline` is one row, `inline stack` piles its content.
-- `state="selected|armed|moved|danger|done"` tints a panel, `done` fades it; `selected` is short for `state="selected"`.
+- `state="selected|armed|moved|danger|done"` tints a panel, `done` fades it; `selected` is short for `state="selected"`, and takes a `stripe` all round.
 - A card's `title` is its heading, an inline row's its tooltip; a click among `actions` never reaches the Panel's `onClick`.
 - A `<TabPanel>` of a `grow` panel fills the body, so a surface inside a pane ends where the panel ends.
 - `clamp` folds a card's body taller than 12 lines, or the number it gives, and an arrow under it unfolds it; `onClamp(clamped)` hears the arrow.
@@ -180,7 +192,8 @@ const yes = await Alert.ask("err", "Delete?");
 <Badge color="err" variant="tint" icon="lock">locked</Badge>
 <Spinner color="inf" text="Loading..." />
 <Progress value={4} max={10} color="ok" label />
-<Img src="logo.svg" height="md" rounded border title="Logo" onClick={() => Lightbox.open("logo.svg")} />
+<Img src="logo.svg" height="md" rounded border title="Logo"
+  onClick={() => Lightbox.open("logo.svg")} />
 
 const modal = <Modal title="Edit" size="sm" footer={<Button>Save</Button>}>...</Modal>;
 modal.open();
@@ -201,11 +214,11 @@ menu.toggle(anchorBtn);
 **Code**
 
 ```jsx
-<Code lang="conf.ini" height="md" value={text} onChange={(t) => ...} />   // readOnly, wrap, numbers
-Code.open("notes.md", text, { onSave });   // the same box in a dialog
-Code.openBytes("boot.bin", bytes);   // any file: words when they are text, else a dump
-Syntax.paint(text, "query.sql");   // the colours, no element
-<Markdown text={md} height="md" onCheck={(t) => save(t)} />   // a page to read
+<Code lang="conf.ini" height="md" value={text} onChange={(t) => ...} /> // readOnly, wrap, numbers
+Code.open("notes.md", text, { onSave }); // the same box in a dialog
+Code.openBytes("boot.bin", bytes); // any file: words when they are text, else a dump
+Syntax.paint(text, "query.sql"); // the colours, no element
+<Markdown text={md} height="md" onCheck={(t) => save(t)} /> // a page to read
 ```
 
 - A Code paints `json ini yaml sql md log csv dump c cpp js py sh rust html css`, the language read off a file name where one is given; anything else comes back escaped; `.value .lang .readOnly .focus() .input`.
@@ -218,8 +231,8 @@ Syntax.paint(text, "query.sql");   // the colours, no element
 ```jsx
 <ColorPicker value="teal" gray onChange={(c) => ...} />
 <IconPicker icons={["key", "lock"]} value="key" onChange={(ic) => ...} />
-<QrCode text="HELLO" size={200} />   // .text, .svg
-<QrScan onScan={(text) => ...} onError={Alert.err} />   // .start() .stop()
+<QrCode text="HELLO" size={200} />                     // .text, .svg
+<QrScan onScan={(text) => ...} onError={Alert.err} />  // .start() .stop()
 ```
 
 **Helpers**
@@ -232,7 +245,7 @@ Syntax.paint(text, "query.sql");   // the colours, no element
 
 ## 🗂️ Files
 
-```
+```text
 scripts/
   App.jsx            Shell, Sidebar, Topbar, Content, Footer
   <View>.jsx         one file per view

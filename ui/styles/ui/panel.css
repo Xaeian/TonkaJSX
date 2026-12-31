@@ -159,6 +159,7 @@
   .panel[state="selected"], .panel[state="selected"]:hover {
     background: color-mix(in srgb, var(--inf2) 10%, var(--bg3));
   }
+  .panel-stripe[state="selected"] { border-color: var(--stripe); }
   .panel[state="armed"],  .panel[state="armed"]:hover  { background: var(--wrn2); }
   .panel[state="moved"],  .panel[state="moved"]:hover  { background: var(--ok2); }
   .panel[state="danger"], .panel[state="danger"]:hover { background: var(--err2); }

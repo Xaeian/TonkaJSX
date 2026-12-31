@@ -26,4 +26,16 @@
 
   .dock-row { display: flex; flex: 1 1 auto; min-height: 0; min-width: 0; }
   .dock-row > :not(.dock) { flex: 1 1 0; min-width: 0; min-height: 0; }
+  @media (max-width: 720px) {
+    .dock-row:has(> [fold]) { flex-direction: column; }
+    /* A dock carries its width as an inline style */
+    .dock-row > [fold] {
+      order: 1;
+      flex: 1 1 0;
+      width: 100% !important;
+      min-height: 0;
+      border: solid var(--border);
+      border-width: var(--bw) 0 0;
+    }
+  }
 }
